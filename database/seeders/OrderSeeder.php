@@ -212,13 +212,12 @@ class OrderSeeder extends Seeder
 
                 $payment = new Payment([
                     'order_id' => $order->id,
-                    'payment_method' => 'midtrans',
                     'transaction_id' => $transactionId,
                     'payment_type' => $paymentStatus === 'pending' ? 'pending' : $paymentType,
                     'amount' => $totalAmount,
                     'status' => $paymentStatus,
                     'paid_at' => $paymentStatus === 'settlement' ? $createdAt->copy()->addMinutes(mt_rand(1, 25)) : null,
-                    'payment_url' => 'https://app.sandbox.midtrans.com/snap/v2/vtweb/demo-'.$order->order_number,
+                    'redirect_url' => 'https://app.sandbox.midtrans.com/snap/v2/vtweb/demo-'.$order->order_number,
                     'midtrans_response' => json_encode([
                         'transaction_id' => $transactionId,
                         'order_id' => $order->order_number,
