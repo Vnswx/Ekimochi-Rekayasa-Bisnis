@@ -185,6 +185,11 @@ class PaymentController extends Controller
         if ($status === 'settlement' || ($status === 'capture' && $fraud === 'accept')) {
             $payment->status = 'settlement';
             $payment->paid_at = now();
+
+            // Pembayaran sukses: order pindah ke antrean proses (status yang dipakai admin)
+            if ($order->status === 'pending') {
+                $order->status = 'processing';
+            }
         } elseif ($status === 'pending') {
             if (!empty($data->va_numbers)) {
                 $payment->va_number = $data->va_numbers[0]->va_number ?? null;
