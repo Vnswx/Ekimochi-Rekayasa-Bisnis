@@ -124,6 +124,19 @@ class PaymentController extends Controller
      */
     public function notification(Request $request)
     {
+        // Verifikasi signature Midtrans (SHA-512)
+        $expected = hash('sha512',
+            $request->input('order_id') .
+            $request->input('status_code') .
+            $request->input('gross_amount') .
+            config('midtrans.server_key'));
+
+        if (!hash_equals($expected, (string) $request->input('signature_key'))) {
+            \Illuminate\Support\Facades\Log::warning('Midtrans signature tidak valid', [
+                'order_id' => $request->input('order_id'),
+            ]);
+            return response()->json(['status' => 'invalid signature'], 403);
+        }
         try {
             $payment = Payment::where('transaction_id', $request->input('order_id'))->firstOrFail();
             $this->syncFromMidtrans($payment);
