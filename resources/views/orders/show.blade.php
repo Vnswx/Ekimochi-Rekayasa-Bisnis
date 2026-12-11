@@ -17,8 +17,10 @@
       <p class="text-sm text-gray-600">{{ $item->quantity }}x {{ $item->product_name }}</p>
     @endforeach
 
-    @if($order->status === 'completed')
+    @if($order->status === 'completed' && !$hasReturn)
       <a href="{{ route('orders.retur.create', $order) }}" class="inline-block mt-4 bg-[#D26986] text-white px-5 py-2 rounded-full font-semibold">Ajukan Retur / Tukar</a>
+    @elseif($hasReturn)
+      <p class="mt-4 text-sm text-gray-500">Pesanan ini sudah pernah diajukan retur/tukar.</p>
     @endif
   </div>
 </section>

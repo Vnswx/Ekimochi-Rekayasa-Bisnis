@@ -11,6 +11,8 @@ class OrderController extends Controller
         abort_unless($order->user_id === auth()->id(), 403);
         $order->load('items');
 
-        return view('orders.show', compact('order'));
+        $hasReturn = $order->returns()->exists();
+
+        return view('orders.show', compact('order', 'hasReturn'));
     }
 }

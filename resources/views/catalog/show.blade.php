@@ -74,7 +74,7 @@
             @if(!empty($activePromo))
             <p class="mt-2 inline-flex items-center text-xs font-bold text-[#D26986] bg-[#FBE8EE] px-3 py-1.5 rounded-full">
               <i class="fa-solid fa-bolt mr-1"></i>
-              Promo {{ $activePromo->name }} â€” diskon {{ $activePromo->discountLabel() }} sedang berlaku
+              Promo {{ $activePromo->name }} - diskon {{ $activePromo->discountLabel() }} sedang berlaku
             </p>
             @endif
           </div>
