@@ -21,12 +21,12 @@
       <div class="space-y-4">
         <div class="aspect-square w-full bg-gradient-to-br from-[#FBE8EE] to-white rounded-2xl overflow-hidden border border-rose-100 shadow-inner">
           @if($product->image)
-            <img src="{{ asset('storage/' . $product->image) }}" 
+            <img src="{{ $product->image_url }}" 
                  alt="{{ $product->name }}" 
                  class="w-full h-full object-cover">
           @else
             <div class="w-full h-full flex items-center justify-center text-9xl">
-              🍡
+              ðŸ¡
             </div>
           @endif
         </div>
@@ -74,7 +74,7 @@
             @if(!empty($activePromo))
             <p class="mt-2 inline-flex items-center text-xs font-bold text-[#D26986] bg-[#FBE8EE] px-3 py-1.5 rounded-full">
               <i class="fa-solid fa-bolt mr-1"></i>
-              Promo {{ $activePromo->name }} — diskon {{ $activePromo->discountLabel() }} sedang berlaku
+              Promo {{ $activePromo->name }} â€” diskon {{ $activePromo->discountLabel() }} sedang berlaku
             </p>
             @endif
           </div>
@@ -205,12 +205,12 @@
         <!-- Product Image -->
         <div class="aspect-square bg-gradient-to-br from-[#FBE8EE] to-white overflow-hidden">
           @if($related->image)
-            <img src="{{ asset('storage/' . $related->image) }}" 
+            <img src="{{ $related->image_url }}" 
                  alt="{{ $related->name }}" 
                  class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
           @else
             <div class="w-full h-full flex items-center justify-center text-6xl">
-              🍡
+              ðŸ¡
             </div>
           @endif
         </div>

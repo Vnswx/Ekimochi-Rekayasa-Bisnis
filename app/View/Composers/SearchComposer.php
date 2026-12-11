@@ -25,7 +25,7 @@ class SearchComposer
                     'name' => $product->name,
                     'price' => $product->price,
                     'stock' => $product->stock,
-                    'image' => asset('storage/' . $product->image),
+                    'image' => $product->image_url,
                     'category' => optional($product->category)->name ?? 'Uncategorized'
                 ];
             })
