@@ -230,8 +230,8 @@
       <div class="flex flex-col sm:flex-row items-center justify-between pt-8 text-xs text-gray-500">
         <p>&copy; 2026 Ekimochi Indonesia. All rights reserved.</p>
         <div class="flex space-x-6 mt-4 sm:mt-0">
-          <a href="{{ route('home') }}" class="hover:text-[#D26986]">Kebijakan Privasi</a>
-          <a href="{{ route('home') }}" class="hover:text-[#D26986]">Syarat & Ketentuan</a>
+          <a href="{{ route('privacy') }}" class="hover:text-[#D26986]">Kebijakan Privasi</a>
+          <a href="{{ route('terms') }}" class="hover:text-[#D26986]">Syarat & Ketentuan</a>
           <a href="{{ route('blog') }}" class="hover:text-[#D26986]">Blog</a>
           <a href="{{ route('faq') }}" class="hover:text-[#D26986]">FAQ</a>
         </div>

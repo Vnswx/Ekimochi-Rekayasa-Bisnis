@@ -32,6 +32,7 @@ class Order extends Model
         'promo_id',
         'promo_name',
         'discount_amount',
+        'received_at',
     ];
 
     protected $casts = [
@@ -40,7 +41,13 @@ class Order extends Model
         'delivery_distance' => 'decimal:2',
         'total_amount' => 'decimal:2',
         'estimated_ready_time' => 'datetime',
+        'received_at' => 'datetime',
     ];
+
+    public function returns(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(ReturnRequest::class);
+    }
 
     public static function generateOrderNumber(): string
     {
