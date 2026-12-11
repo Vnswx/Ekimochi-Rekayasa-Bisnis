@@ -26,7 +26,7 @@
                  class="w-full h-full object-cover">
           @else
             <div class="w-full h-full flex items-center justify-center text-9xl">
-              ðŸ¡
+              🍡
             </div>
           @endif
         </div>
@@ -212,7 +212,7 @@
                  class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
           @else
             <div class="w-full h-full flex items-center justify-center text-6xl">
-              ðŸ¡
+              🍡
             </div>
           @endif
         </div>
