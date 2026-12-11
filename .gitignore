@@ -17,3 +17,12 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+*.sql
+*.backup
+*.zip
+*.patch
+composer.phar
+.env.infinityfree
+index-infinityfree.php
+.htaccess-infinityfree
+bootstrap/app-infinityfree.php
