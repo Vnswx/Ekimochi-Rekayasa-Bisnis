@@ -189,6 +189,8 @@
     </div>
   </div>
 
+  @include('catalog.partials.testimonials')
+
   <!-- Related Products -->
   @if($relatedProducts->count() > 0)
   <div class="mt-16">

@@ -51,4 +51,9 @@ class Product extends Model
 
         return asset('storage/' . $this->image);
     }
+
+    public function testimonials(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Testimonial::class);
+    }
 }

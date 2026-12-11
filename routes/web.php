@@ -58,6 +58,10 @@ Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard
 // FAQ Page
 Route::view('/faq', 'faq')->name('faq');
 
+// Ulasan produk (pelanggan login, validasi pembelian di controller)
+Route::post('/products/{product}/testimoni', [App\Http\Controllers\TestimonialController::class, 'store'])
+    ->middleware('auth')->name('catalog.testimonial.store');
+
 // Halaman legal
 Route::view('/syarat-ketentuan', 'legal.terms')->name('terms');
 Route::view('/kebijakan-privasi', 'legal.privacy')->name('privacy');
