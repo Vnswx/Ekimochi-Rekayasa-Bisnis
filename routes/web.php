@@ -58,6 +58,14 @@ Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard
 // FAQ Page
 Route::view('/faq', 'faq')->name('faq');
 
+// Ulasan produk (pelanggan login, validasi pembelian di controller)
+Route::post('/products/{product}/testimoni', [App\Http\Controllers\TestimonialController::class, 'store'])
+    ->middleware('auth')->name('catalog.testimonial.store');
+
+// Halaman legal
+Route::view('/syarat-ketentuan', 'legal.terms')->name('terms');
+Route::view('/kebijakan-privasi', 'legal.privacy')->name('privacy');
+
 // About Page
 Route::view('/about', 'about')->name('about');
 
@@ -108,6 +116,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notification.readAll');
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notification.read');
 
+    // Riwayat pesanan & RMA (pelanggan)
+    Route::get('/orders/{order}', [App\Http\Controllers\OrderController::class, 'show'])->name('orders.show');
+    Route::get('/orders/{order}/retur', [App\Http\Controllers\ReturnController::class, 'create'])->name('orders.retur.create');
+    Route::post('/orders/{order}/retur', [App\Http\Controllers\ReturnController::class, 'store'])->name('orders.retur.store');
+
     // Checkout
     Route::get('/checkout', [App\Http\Controllers\CheckoutController::class, 'index'])->name('checkout.index');
     Route::post('/checkout', [App\Http\Controllers\CheckoutController::class, 'store'])->name('checkout.store');
@@ -150,6 +163,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/sales/{order}', [\App\Http\Controllers\Admin\SalesController::class, 'show'])->name('sales.show');
         Route::put('/sales/{order}/status', [\App\Http\Controllers\Admin\SalesController::class, 'updateStatus'])->name('sales.updateStatus');
         
+        // Retur & Tukar (RMA)
+        Route::get('/returns', [\App\Http\Controllers\Admin\ReturnController::class, 'index'])->name('returns.index');
+        Route::get('/returns/{return}', [\App\Http\Controllers\Admin\ReturnController::class, 'show'])->name('returns.show');
+        Route::patch('/returns/{return}', [\App\Http\Controllers\Admin\ReturnController::class, 'update'])->name('returns.update');
+
         // Outlets & Tables
         Route::get('/outlets', function() {
             $outlets = App\Models\Outlet::with('tables')->get();

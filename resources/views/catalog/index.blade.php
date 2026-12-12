@@ -141,7 +141,7 @@
               <p class="text-[11px] font-bold uppercase tracking-wider text-white/80 mb-1">Promo Sedang Berlangsung</p>
               @foreach($activePromos as $promo)
               <p class="font-bold text-sm {{ $loop->first ? '' : 'mt-1' }}">
-                {{ $promo->name }} —
+                {{ $promo->name }} â€”
                 <span class="inline-block bg-white text-[#D26986] px-2 py-0.5 rounded-full text-[11px] font-extrabold">-{{ $promo->discountLabel() }}</span>
                 @if((float) $promo->min_purchase > 0)
                 <span class="text-xs text-white/80">(min. belanja Rp {{ number_format($promo->min_purchase, 0, ',', '.') }})</span>
@@ -163,7 +163,7 @@
           <a href="{{ route('catalog.show', $product->id) }}" class="cursor-pointer">
             <div class="relative overflow-hidden rounded-2xl mb-4">
               <img 
-                src="{{ asset('storage/' . $product->image) }}" 
+                src="{{ $product->image_url }}" 
                 alt="{{ $product->name }}" 
                 class="w-full h-48 object-cover transform group-hover:scale-105 transition duration-500"
               >

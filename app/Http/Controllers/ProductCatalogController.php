@@ -93,6 +93,14 @@ class ProductCatalogController extends Controller
         // Promo aktif (untuk tampilan diskon di halaman detail)
         $activePromo = Promo::active()->orderBy('created_at', 'desc')->first();
 
-        return view('catalog.show', compact('product', 'relatedProducts', 'activePromo'));
+        // Data ulasan
+        $product->loadCount('testimonials')->loadAvg('testimonials', 'rating');
+        $product->load(['testimonials.user']);
+        $canReview = auth()->check() && \App\Models\Order::where('user_id', auth()->id())
+            ->where('status', 'completed')
+            ->whereHas('items', fn ($q) => $q->where('product_id', $product->id))
+            ->exists();
+
+        return view('catalog.show', compact('product', 'relatedProducts', 'activePromo', 'canReview'));
     }
 }

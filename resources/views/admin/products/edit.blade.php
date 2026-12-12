@@ -233,11 +233,11 @@
                 </label>
                 <div class="w-32 h-32 rounded-xl overflow-hidden bg-gradient-to-br from-[#FBE8EE] to-white border-2 border-gray-300">
                   @if($product->image)
-                    <img src="{{ asset('storage/' . $product->image) }}" 
+                    <img src="{{ $product->image_url }}" 
                          alt="{{ $product->name }}" 
                          class="w-full h-full object-cover">
                   @else
-                    <div class="w-full h-full flex items-center justify-center text-4xl">🍡</div>
+                    <div class="w-full h-full flex items-center justify-center text-4xl">ðŸ¡</div>
                   @endif
                 </div>
               </div>

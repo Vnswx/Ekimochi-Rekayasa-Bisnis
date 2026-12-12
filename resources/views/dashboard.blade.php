@@ -264,7 +264,7 @@
            style="display: {{ $index < 6 ? 'flex' : 'none' }};">
         <a href="{{ route('catalog.show', $product) }}" class="cursor-pointer">
           <div class="relative overflow-hidden rounded-2xl mb-4">
-            <img src="{{ asset('storage/' . $product->image) }}" class="w-full h-56 object-cover transform group-hover:scale-105 transition duration-500">
+            <img src="{{ $product->image_url }}" class="w-full h-56 object-cover transform group-hover:scale-105 transition duration-500">
             @if($loop->first)
             <span class="absolute top-3 left-3 bg-[#D26986] text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">Terlaris</span>
             @endif
@@ -281,7 +281,7 @@
             <span class="text-[10px] text-gray-400 block uppercase font-bold">Harga Satuan</span>
             <span class="text-lg font-extrabold text-[#D26986]">Rp {{ number_format($product->price, 0, ',', '.') }}</span>
           </div>
-          <button onclick="addToCart('{{ $product->name }}', {{ $product->price }}, '{{ asset('storage/' . $product->image) }}')" class="w-10 h-10 rounded-full bg-[#D26986] hover:bg-[#BD5773] text-white flex items-center justify-center shadow-md transition transform active:scale-95">
+          <button onclick="addToCart('{{ $product->name }}', {{ $product->price }}, '{{ $product->image_url }}')" class="w-10 h-10 rounded-full bg-[#D26986] hover:bg-[#BD5773] text-white flex items-center justify-center shadow-md transition transform active:scale-95">
             <i class="fa-solid fa-plus"></i>
           </button>
         </div>
@@ -608,7 +608,7 @@
         </div>
         <div>
           <label class="block text-xs font-bold text-gray-700 mb-1">Kata Sandi</label>
-          <input type="password" placeholder="••••••••" class="w-full px-4 py-3 text-xs rounded-xl border border-rose-200 focus:outline-none focus:border-[#D26986]" required>
+          <input type="password" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" class="w-full px-4 py-3 text-xs rounded-xl border border-rose-200 focus:outline-none focus:border-[#D26986]" required>
         </div>
         <button type="submit" class="w-full bg-[#D26986] hover:bg-[#BD5773] text-white font-bold py-3 rounded-full text-sm shadow-md transition">Masuk Akun</button>
       </form>
@@ -790,7 +790,7 @@
           'name' => $product->name,
           'price' => $product->price,
           'stock' => $product->stock,
-          'image' => asset('storage/' . $product->image),
+          'image' => $product->image_url,
           'category' => optional($product->category)->name ?? 'Uncategorized'
         ];
       })->values()) !!};

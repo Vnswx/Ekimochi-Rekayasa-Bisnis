@@ -57,7 +57,7 @@ class ProductSeeder extends Seeder
                 'price' => 5000,
                 'stock' => 100,
                 'unit' => 'pcs',
-                'image' => 'products/strawberry.png',
+                'image' => 'images/products/strawberry.png',
                 'status' => 'active',
             ],
             [
@@ -68,7 +68,7 @@ class ProductSeeder extends Seeder
                 'price' => 5000,
                 'stock' => 100,
                 'unit' => 'pcs',
-                'image' => 'products/matcha.png',
+                'image' => 'images/products/matcha.png',
                 'status' => 'active',
             ],
             [
@@ -79,7 +79,7 @@ class ProductSeeder extends Seeder
                 'price' => 5000,
                 'stock' => 100,
                 'unit' => 'pcs',
-                'image' => 'products/chocolate.png',
+                'image' => 'images/products/chocolate.png',
                 'status' => 'active',
             ],
             // Original Series
@@ -91,7 +91,7 @@ class ProductSeeder extends Seeder
                 'price' => 6000,
                 'stock' => 80,
                 'unit' => 'pcs',
-                'image' => 'products/taro.png',
+                'image' => 'images/products/taro.png',
                 'status' => 'active',
             ],
             [
@@ -102,7 +102,7 @@ class ProductSeeder extends Seeder
                 'price' => 6000,
                 'stock' => 80,
                 'unit' => 'pcs',
-                'image' => 'products/mango.png',
+                'image' => 'images/products/mango.png',
                 'status' => 'active',
             ],
             // Premium
@@ -114,7 +114,7 @@ class ProductSeeder extends Seeder
                 'price' => 8000,
                 'stock' => 50,
                 'unit' => 'pcs',
-                'image' => 'products/lotus.png',
+                'image' => 'images/products/lotus.png',
                 'status' => 'active',
             ],
             // Paket Box
@@ -126,7 +126,7 @@ class ProductSeeder extends Seeder
                 'price' => 49000,
                 'stock' => 30,
                 'unit' => 'box',
-                'image' => 'products/kiekimochi matcha.png',
+                'image' => 'images/products/kiekimochi-matcha.png',
                 'status' => 'active',
             ],
             [
@@ -137,7 +137,7 @@ class ProductSeeder extends Seeder
                 'price' => 59000,
                 'stock' => 40,
                 'unit' => 'box',
-                'image' => 'products/kiekimochi strwberry.png',
+                'image' => 'images/products/kiekimochi-strawberry.png',
                 'status' => 'active',
             ],
             [
@@ -148,7 +148,7 @@ class ProductSeeder extends Seeder
                 'price' => 124000,
                 'stock' => 20,
                 'unit' => 'box',
-                'image' => 'products/kiekimochi coklat.png',
+                'image' => 'images/products/kiekimochi-coklat.png',
                 'status' => 'active',
             ],
         ];

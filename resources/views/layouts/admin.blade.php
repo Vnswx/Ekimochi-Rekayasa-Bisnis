@@ -41,7 +41,7 @@
           <i class="fa-solid fa-bars text-xl"></i>
         </button>
         <a href="{{ route('admin.dashboard') }}" class="flex items-center space-x-2">
-          <img width="180" src="{{ asset('images\homepage\logo perusahaan.png') }}" alt="">
+          <img width="180" src="{{ asset('images/homepage/logo perusahaan.png') }}" alt="">
         </a>
       </div>
 
