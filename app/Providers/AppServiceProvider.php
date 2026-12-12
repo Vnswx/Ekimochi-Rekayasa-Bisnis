@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -21,6 +22,12 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Schema::defaultStringLength(191);
+
+        // Paksa semua URL memakai HTTPS saat APP_URL sudah https (deploy production).
+        // Mencegah mixed content: asset()/route() menghasilkan http:// padahal halaman https://.
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
 
         // Register View Composer for global search
         \Illuminate\Support\Facades\View::composer('layouts.app', \App\View\Composers\SearchComposer::class);

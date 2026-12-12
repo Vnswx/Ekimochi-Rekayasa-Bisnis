@@ -61,6 +61,11 @@ Route::view('/faq', 'faq')->name('faq');
 // About Page
 Route::view('/about', 'about')->name('about');
 
+// Halaman statis legal & kontak
+Route::view('/syarat-dan-ketentuan', 'terms')->name('terms');
+Route::view('/kebijakan-privasi', 'privacy')->name('privacy');
+Route::view('/kontak', 'contact')->name('contact');
+
 // Outlets Page
 Route::get('/outlets', function() {
     $outlets = \App\Models\Outlet::active()->with('tables')->get();
@@ -72,6 +77,13 @@ Route::get('/blog', function () {
     $promos = \App\Models\Promo::active()->orderBy('created_at', 'desc')->get();
     return view('blog.blog', compact('promos'));
 })->name('blog');
+
+// Testimoni Pelanggan (publik)
+Route::get('/testimonials', [App\Http\Controllers\TestimonialController::class, 'index'])->name('testimonials.index');
+
+// Lacak Pesanan (publik, tanpa login)
+Route::get('/lacak-pesanan', [App\Http\Controllers\OrderTrackController::class, 'index'])->name('tracking.index');
+Route::post('/lacak-pesanan', [App\Http\Controllers\OrderTrackController::class, 'search'])->name('tracking.search');
 
 // Cart Routes (public)
 Route::get('/cart', [App\Http\Controllers\CartController::class, 'index'])->name('cart.index');
@@ -101,6 +113,19 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
     Route::post('/profile/photo', [ProfileController::class, 'uploadPhoto'])->name('profile.photo.upload');
     Route::delete('/profile/photo', [ProfileController::class, 'deletePhoto'])->name('profile.photo.delete');
+
+    // Kirim ulasan produk (hanya pembeli produk tsb)
+    Route::post('/testimonials', [App\Http\Controllers\TestimonialController::class, 'store'])->name('testimonials.store');
+
+    // Wishlist
+    Route::get('/wishlist', [App\Http\Controllers\WishlistController::class, 'index'])->name('wishlist.index');
+    Route::post('/wishlist/{product}', [App\Http\Controllers\WishlistController::class, 'store'])->name('wishlist.store');
+    Route::post('/wishlist/{product}/move-to-cart', [App\Http\Controllers\WishlistController::class, 'moveToCart'])->name('wishlist.moveToCart');
+    Route::delete('/wishlist/{product}', [App\Http\Controllers\WishlistController::class, 'destroy'])->name('wishlist.destroy');
+
+    // Retur / Pengembalian (RMA) dari akun pelanggan
+    Route::get('/retur', [App\Http\Controllers\ReturnRequestController::class, 'index'])->name('returns.index');
+    Route::post('/retur', [App\Http\Controllers\ReturnRequestController::class, 'store'])->name('returns.store');
 
     // Preferensi & Riwayat Notifikasi
     Route::get('/notification', [NotificationController::class, 'index'])->name('notification.index');
@@ -168,9 +193,32 @@ Route::middleware('auth')->group(function () {
         // Order Settings (Manajemen Pesanan & Pengiriman)
         Route::get('/order-settings', [\App\Http\Controllers\Admin\OrderSettingsController::class, 'index'])->name('orderSettings.index');
         Route::put('/order-settings/{order}/status', [\App\Http\Controllers\Admin\OrderSettingsController::class, 'updateStatus'])->name('orderSettings.updateStatus');
+        Route::put('/order-settings/{order}/tracking', [\App\Http\Controllers\Admin\OrderSettingsController::class, 'updateTracking'])->name('orderSettings.updateTracking');
+
+        // Retur / Pengembalian (RMA) — proses admin
+        Route::get('/returns', [\App\Http\Controllers\Admin\ReturnController::class, 'index'])->name('returns.index');
+        Route::get('/returns/{return}', [\App\Http\Controllers\Admin\ReturnController::class, 'show'])->name('returns.show');
+        Route::put('/returns/{return}/approve', [\App\Http\Controllers\Admin\ReturnController::class, 'approve'])->name('returns.approve');
+        Route::put('/returns/{return}/reject', [\App\Http\Controllers\Admin\ReturnController::class, 'reject'])->name('returns.reject');
+
+        // Laporan Keuangan (laba/rugi + pengeluaran)
+        Route::get('/financial', [\App\Http\Controllers\Admin\FinanceController::class, 'index'])->name('financial.index');
+        Route::post('/financial/expenses', [\App\Http\Controllers\Admin\FinanceController::class, 'storeExpense'])->name('financial.expenses.store');
+        Route::delete('/financial/expenses/{expense}', [\App\Http\Controllers\Admin\FinanceController::class, 'destroyExpense'])->name('financial.expenses.destroy');
+
+        // Kurir & tarif ongkir
+        Route::get('/couriers', [\App\Http\Controllers\Admin\ShippingCourierController::class, 'index'])->name('couriers.index');
+        Route::post('/couriers', [\App\Http\Controllers\Admin\ShippingCourierController::class, 'store'])->name('couriers.store');
+        Route::put('/couriers/{courier}', [\App\Http\Controllers\Admin\ShippingCourierController::class, 'update'])->name('couriers.update');
+        Route::delete('/couriers/{courier}', [\App\Http\Controllers\Admin\ShippingCourierController::class, 'destroy'])->name('couriers.destroy');
+        Route::post('/couriers/{courier}/toggle', [\App\Http\Controllers\Admin\ShippingCourierController::class, 'toggle'])->name('couriers.toggle');
         
         // Analitik & Statistik
         Route::get('/analytics', [\App\Http\Controllers\Admin\AnalyticsController::class, 'index'])->name('analytics.index');
+
+        // Pengaturan Website (logo, favicon, nama toko, kontak)
+        Route::get('/settings', [\App\Http\Controllers\Admin\WebsiteSettingsController::class, 'index'])->name('settings.index');
+        Route::put('/settings', [\App\Http\Controllers\Admin\WebsiteSettingsController::class, 'update'])->name('settings.update');
         
         // Promo & Diskon
         Route::get('/promo', [\App\Http\Controllers\Admin\PromoController::class, 'index'])->name('promo.index');

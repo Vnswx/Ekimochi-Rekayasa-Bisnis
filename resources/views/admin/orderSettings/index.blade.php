@@ -95,11 +95,9 @@
         </div>
         <select name="status" class="lg:col-span-2 px-4 py-3 border border-gray-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-[#D26986] focus:border-[#D26986] outline-none transition">
           <option value="">Semua Status</option>
-          <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Menunggu</option>
-          <option value="processing" {{ request('status') == 'processing' ? 'selected' : '' }}>Diproses</option>
-          <option value="ready" {{ request('status') == 'ready' ? 'selected' : '' }}>Siap</option>
-          <option value="completed" {{ request('status') == 'completed' ? 'selected' : '' }}>Selesai</option>
-          <option value="cancelled" {{ request('status') == 'cancelled' ? 'selected' : '' }}>Dibatalkan</option>
+          @foreach(\App\Models\Order::orderStatusLabels() as $val => $label)
+          <option value="{{ $val }}" {{ request('status') == $val ? 'selected' : '' }}>{{ $label }}</option>
+          @endforeach
         </select>
         <select name="order_type" class="lg:col-span-2 px-4 py-3 border border-gray-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-[#D26986] focus:border-[#D26986] outline-none transition">
           <option value="">Semua Tipe</option>
@@ -187,11 +185,11 @@
               <td class="px-6 py-4 whitespace-nowrap">
                 @php
                   $statusBadge = [
-                    'pending'    => ['bg-amber-100 text-amber-800', 'fa-hourglass-half', 'Menunggu'],
-                    'processing' => ['bg-blue-100 text-blue-800', 'fa-gears', 'Diproses'],
-                    'ready'      => ['bg-indigo-100 text-indigo-800', 'fa-box-open', 'Siap'],
-                    'completed'  => ['bg-emerald-100 text-emerald-800', 'fa-circle-check', 'Selesai'],
-                    'cancelled'  => ['bg-red-100 text-red-800', 'fa-ban', 'Dibatalkan'],
+                    'pending'   => ['bg-amber-100 text-amber-800', 'fa-hourglass-half', 'Menunggu Pembayaran'],
+                    'paid'      => ['bg-blue-100 text-blue-800', 'fa-circle-check', 'Dibayar'],
+                    'shipped'   => ['bg-indigo-100 text-indigo-800', 'fa-truck', 'Dikirim'],
+                    'done'      => ['bg-emerald-100 text-emerald-800', 'fa-circle-check', 'Selesai'],
+                    'cancelled' => ['bg-red-100 text-red-800', 'fa-ban', 'Dibatalkan'],
                   ][$order->status] ?? ['bg-gray-100 text-gray-600', 'fa-circle-question', $order->status];
                 @endphp
                 <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold {{ $statusBadge[0] }}">
@@ -209,7 +207,7 @@
                     @csrf
                     @method('PUT')
                     <select name="status" class="text-xs border border-gray-300 rounded-lg py-2 px-2 bg-white focus:ring-1 focus:ring-[#D26986] outline-none transition">
-                      @foreach(['pending' => 'Menunggu', 'processing' => 'Diproses', 'ready' => 'Siap', 'completed' => 'Selesai', 'cancelled' => 'Dibatalkan'] as $val => $label)
+                      @foreach(\App\Models\Order::orderStatusLabels() as $val => $label)
                       <option value="{{ $val }}" {{ $order->status === $val ? 'selected' : '' }}>{{ $label }}</option>
                       @endforeach
                     </select>
@@ -254,11 +252,11 @@
           </div>
           @php
             $statusBadge = [
-              'pending'    => ['bg-amber-100 text-amber-800', 'fa-hourglass-half', 'Menunggu'],
-              'processing' => ['bg-blue-100 text-blue-800', 'fa-gears', 'Diproses'],
-              'ready'      => ['bg-indigo-100 text-indigo-800', 'fa-box-open', 'Siap'],
-              'completed'  => ['bg-emerald-100 text-emerald-800', 'fa-circle-check', 'Selesai'],
-              'cancelled'  => ['bg-red-100 text-red-800', 'fa-ban', 'Dibatalkan'],
+              'pending'   => ['bg-amber-100 text-amber-800', 'fa-hourglass-half', 'Menunggu Pembayaran'],
+              'paid'      => ['bg-blue-100 text-blue-800', 'fa-circle-check', 'Dibayar'],
+              'shipped'   => ['bg-indigo-100 text-indigo-800', 'fa-truck', 'Dikirim'],
+              'done'      => ['bg-emerald-100 text-emerald-800', 'fa-circle-check', 'Selesai'],
+              'cancelled' => ['bg-red-100 text-red-800', 'fa-ban', 'Dibatalkan'],
             ][$order->status] ?? ['bg-gray-100 text-gray-600', 'fa-circle-question', $order->status];
           @endphp
           <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold {{ $statusBadge[0] }}">
@@ -321,7 +319,7 @@
             @csrf
             @method('PUT')
             <select name="status" class="flex-1 text-sm border border-gray-300 rounded-xl py-2.5 px-3 bg-white focus:ring-1 focus:ring-[#D26986] outline-none transition">
-              @foreach(['pending' => 'Menunggu', 'processing' => 'Diproses', 'ready' => 'Siap', 'completed' => 'Selesai', 'cancelled' => 'Dibatalkan'] as $val => $label)
+              @foreach(\App\Models\Order::orderStatusLabels() as $val => $label)
               <option value="{{ $val }}" {{ $order->status === $val ? 'selected' : '' }}>{{ $label }}</option>
               @endforeach
             </select>

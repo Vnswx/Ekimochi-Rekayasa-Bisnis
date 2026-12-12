@@ -19,6 +19,13 @@ mkdir -p storage/app/public/products storage/app/public/outlets \
          storage/framework/views storage/logs bootstrap/cache
 chown -R www-data:www-data storage bootstrap/cache
 
+# --- storage volume check ---------------------------------------------------
+# Upload produk/outlet/logo hanya bertahan antar redeploy bila storage/
+# dipasang sebagai Railway Volume (mount path /var/www/html/storage).
+if ! mountpoint -q /var/www/html/storage; then
+    echo "[entrypoint] WARNING: storage/ is not a volume mount - uploads will be lost on redeploy." >&2
+fi
+
 # --- public disk ------------------------------------------------------------
 # storage/app/public is git-ignored (Laravel default) while the seeded products
 # store their images there, so copy the tracked originals from

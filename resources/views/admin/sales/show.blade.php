@@ -143,6 +143,9 @@
               <div class="flex items-center justify-between text-sm">
                 <span class="text-gray-600">
                   Ongkos Kirim
+                  @if($order->courier)
+                    <span class="text-xs text-gray-400">({{ $order->courier->name }})</span>
+                  @endif
                   @if($order->delivery_distance)
                     <span class="text-xs text-gray-400">({{ number_format($order->delivery_distance, 1) }} km)</span>
                   @endif
@@ -234,11 +237,9 @@
                 <label class="block text-sm font-semibold text-gray-700 mb-2">Status Pesanan</label>
                 <select name="status" required 
                         class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#D26986] focus:ring-2 focus:ring-[#FBE8EE] text-sm">
-                  <option value="pending" {{ $order->status === 'pending' ? 'selected' : '' }}>Pending</option>
-                  <option value="processing" {{ $order->status === 'processing' ? 'selected' : '' }}>Processing</option>
-                  <option value="ready" {{ $order->status === 'ready' ? 'selected' : '' }}>Ready</option>
-                  <option value="completed" {{ $order->status === 'completed' ? 'selected' : '' }}>Completed</option>
-                  <option value="cancelled" {{ $order->status === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+                  @foreach(\App\Models\Order::orderStatusLabels() as $val => $label)
+                  <option value="{{ $val }}" {{ $order->status === $val ? 'selected' : '' }}>{{ $label }}</option>
+                  @endforeach
                 </select>
               </div>
 
@@ -321,6 +322,30 @@
               @if($order->outletTable)
                 <p class="text-xs text-gray-500 mt-1">Table: {{ $order->outletTable->table_number }}</p>
               @endif
+            </div>
+            @endif
+
+            @if($order->order_type === 'delivery')
+            <div>
+              <p class="text-xs font-semibold text-gray-500 mb-1">Kurir</p>
+              <p class="text-sm text-gray-900">{{ $order->courier->name ?? '-' }}</p>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-gray-500 mb-1">Nomor Resi</p>
+              @if($order->tracking_number)
+                <p class="text-sm font-mono font-bold text-indigo-600">{{ $order->tracking_number }}</p>
+              @else
+                <p class="text-xs text-amber-600">Belum diisi</p>
+              @endif
+              <form method="POST" action="{{ route('admin.orderSettings.updateTracking', $order) }}" class="mt-2 flex gap-2">
+                @csrf
+                @method('PUT')
+                <input type="text" name="tracking_number" value="{{ $order->tracking_number }}" placeholder="Nomor resi..."
+                       class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                <button type="submit" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg transition">
+                  Simpan Resi
+                </button>
+              </form>
             </div>
             @endif
             @if($order->shipping_address)

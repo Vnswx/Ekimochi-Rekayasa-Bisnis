@@ -103,6 +103,34 @@ class User extends Authenticatable
     }
 
     /**
+     * Produk yang disimpan user di wishlist.
+     */
+    public function wishlists(): HasMany
+    {
+        return $this->hasMany(Wishlist::class);
+    }
+
+    /**
+     * Ulasan yang ditulis user.
+     */
+    public function testimonials(): HasMany
+    {
+        return $this->hasMany(Testimonial::class);
+    }
+
+    /**
+     * Apakah user pernah membeli produk ini (order lunas, tidak dibatalkan).
+     */
+    public function hasPurchased(int $productId): bool
+    {
+        return $this->orders()
+            ->whereHas('items', fn ($q) => $q->where('product_id', $productId))
+            ->whereHas('payment', fn ($q) => $q->where('status', 'settlement'))
+            ->where('status', '<>', Order::STATUS_CANCELLED)
+            ->exists();
+    }
+
+    /**
      * Ambil satu preferensi notifikasi ('promo', 'order', 'product',
      * 'outlet', 'email', 'whatsapp', atau 'push').
      */

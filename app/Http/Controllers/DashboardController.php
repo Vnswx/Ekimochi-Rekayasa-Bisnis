@@ -16,6 +16,8 @@ class DashboardController extends Controller
     {
         // Get all products grouped by category (exclude Paket Box from filter categories)
         $products = Product::with('category')
+            ->withCount('testimonials as rating_count')
+            ->withAggregate('testimonials as avg_rating', 'avg(rating)')
             ->where('status', 'active')
             ->orderBy('created_at', 'desc')
             ->get();
@@ -77,9 +79,9 @@ class DashboardController extends Controller
             $q->where('status', 'settlement');
         })->sum('total_amount');
         
-        $pendingOrders = \App\Models\Order::where('status', 'pending')->count();
-        $processingOrders = \App\Models\Order::where('status', 'processing')->count();
-        $completedOrders = \App\Models\Order::where('status', 'completed')->count();
+        $pendingOrders = \App\Models\Order::where('status', \App\Models\Order::STATUS_PENDING)->count();
+        $processingOrders = \App\Models\Order::where('status', \App\Models\Order::STATUS_PAID)->count();
+        $completedOrders = \App\Models\Order::where('status', \App\Models\Order::STATUS_DONE)->count();
         
         // Today's sales
         $todayOrders = \App\Models\Order::whereDate('created_at', today())->count();

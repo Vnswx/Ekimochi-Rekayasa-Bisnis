@@ -54,7 +54,7 @@
         <h3 class="text-3xl font-bold text-gray-900">{{ $pendingOrders }}</h3>
         <p class="text-sm text-gray-500 mt-1">Pesanan Pending</p>
         <div class="mt-4 text-xs text-gray-600">
-          <span class="text-orange-600"><i class="fa-solid fa-circle mr-1"></i> Proses: {{ $processingOrders }}</span>
+          <span class="text-orange-600"><i class="fa-solid fa-circle mr-1"></i> Dibayar: {{ $processingOrders }}</span>
         </div>
       </div>
 

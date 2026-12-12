@@ -34,4 +34,39 @@ class Product extends Model
     {
         return $this->belongsTo(Category::class);
     }
+
+    public function testimonials(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Testimonial::class);
+    }
+
+    public function wishlists(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Wishlist::class);
+    }
+
+    /**
+     * Rata-rata rating produk (0 bila belum ada ulasan).
+     * Memakai nilai eager-load (withAggregate) bila ada agar tidak N+1.
+     */
+    public function getAvgRatingAttribute(): float
+    {
+        if (array_key_exists('avg_rating', $this->attributes)) {
+            return round((float) ($this->attributes['avg_rating'] ?? 0), 1);
+        }
+
+        return round((float) ($this->testimonials()->avg('rating') ?? 0), 1);
+    }
+
+    /**
+     * Jumlah ulasan produk.
+     */
+    public function getRatingCountAttribute(): int
+    {
+        if (array_key_exists('rating_count', $this->attributes)) {
+            return (int) ($this->attributes['rating_count'] ?? 0);
+        }
+
+        return $this->testimonials()->count();
+    }
 }

@@ -120,11 +120,9 @@
             </label>
             <select name="status" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:border-[#D26986] focus:ring-2 focus:ring-[#FBE8EE] text-sm">
               <option value="">Semua Status</option>
-              <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Pending</option>
-              <option value="processing" {{ request('status') === 'processing' ? 'selected' : '' }}>Processing</option>
-              <option value="ready" {{ request('status') === 'ready' ? 'selected' : '' }}>Ready</option>
-              <option value="completed" {{ request('status') === 'completed' ? 'selected' : '' }}>Completed</option>
-              <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+              @foreach(\App\Models\Order::orderStatusLabels() as $val => $label)
+              <option value="{{ $val }}" {{ request('status') === $val ? 'selected' : '' }}>{{ $label }}</option>
+              @endforeach
             </select>
           </div>
 
@@ -252,17 +250,18 @@
                 @endif
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
-                @if($order->status === 'pending')
-                  <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-800">Pending</span>
-                @elseif($order->status === 'processing')
-                  <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">Processing</span>
-                @elseif($order->status === 'ready')
-                  <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-800">Ready</span>
-                @elseif($order->status === 'completed')
-                  <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">Completed</span>
-                @else
-                  <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800">Cancelled</span>
-                @endif
+                @php
+                  $statusBadge = [
+                    'pending' => ['bg-gray-100 text-gray-800', 'fa-clock', 'Pending'],
+                    'paid' => ['bg-blue-100 text-blue-800', 'fa-circle-check', 'Paid'],
+                    'shipped' => ['bg-purple-100 text-purple-800', 'fa-truck', 'Shipped'],
+                    'done' => ['bg-green-100 text-green-800', 'fa-circle-check', 'Done'],
+                    'cancelled' => ['bg-red-100 text-red-800', 'fa-xmark', 'Cancelled'],
+                  ][$order->status] ?? ['bg-gray-100 text-gray-800', 'fa-circle', ucfirst($order->status)];
+                @endphp
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold {{ $statusBadge[0] }}">
+                  <i class="fa-solid {{ $statusBadge[1] }} mr-1"></i>{{ $statusBadge[2] }}
+                </span>
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                 {{ $order->created_at->format('d M Y') }}<br>

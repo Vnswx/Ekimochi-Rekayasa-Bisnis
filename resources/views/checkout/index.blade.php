@@ -216,14 +216,42 @@
               <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
                 <p class="text-sm text-blue-800">
                   <i class="fa-solid fa-info-circle mr-2"></i>
-                  <strong>Ongkir dihitung berdasarkan jarak:</strong>
+                  <strong>Ongkir dihitung otomatis dari jarak:</strong>
+                  biaya dasar kurir + tarif per km × jarak dari outlet terdekat (maks. 15 km).
                 </p>
-                <ul class="text-xs text-blue-700 mt-2 ml-6 space-y-1">
-                  <li>• 0-5 km = Rp 15.000</li>
-                  <li>• 5-10 km = Rp 25.000</li>
-                  <li>• 10-15 km = Rp 35.000</li>
-                  <li>• > 15 km = Tidak tersedia</li>
-                </ul>
+              </div>
+
+              <!-- Pilihan Kurir (ongkir dinamis) -->
+              <div>
+                <label class="block text-sm font-bold text-gray-700 mb-2">
+                  Pilih Kurir <span class="text-red-500">*</span>
+                </label>
+                @foreach($couriers as $courier)
+                <label class="relative cursor-pointer block mb-3">
+                  <input type="radio" name="courier_id" value="{{ $courier->id }}"
+                         class="peer sr-only" required
+                         {{ old('courier_id') == $courier->id ? 'checked' : '' }}>
+                  <div class="border-2 border-gray-300 rounded-xl p-4 transition peer-checked:border-[#D26986] peer-checked:bg-[#FBE8EE] hover:border-[#D26986]">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <h3 class="font-bold text-gray-900">{{ $courier->name }}</h3>
+                        <p class="text-xs text-gray-500 mt-0.5">
+                          Biaya dasar Rp {{ number_format($courier->base_fee, 0, ',', '.') }} + Rp {{ number_format($courier->per_km, 0, ',', '.') }}/km
+                        </p>
+                      </div>
+                      <span class="text-sm font-extrabold text-[#D26986]">
+                        mulai Rp {{ number_format($courier->base_fee, 0, ',', '.') }}
+                      </span>
+                    </div>
+                  </div>
+                </label>
+                @endforeach
+                @error('courier_id')
+                  <p class="mt-2 text-xs text-red-600 flex items-center">
+                    <i class="fa-solid fa-circle-exclamation mr-1"></i>
+                    {{ $message }}
+                  </p>
+                @enderror
               </div>
             </div>
           </div>

@@ -5,6 +5,15 @@
 /public/storage
 /storage/*.key
 /vendor
+# Junk / backup / deployment artefacts
+*.sql
+*.backup
+*.zip
+*.patch
+composer.phar
+*.infinityfree
+*infinityfree*
+
 .env
 .env.backup
 .env.production

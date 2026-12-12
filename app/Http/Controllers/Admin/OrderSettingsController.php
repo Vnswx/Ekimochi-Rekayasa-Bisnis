@@ -49,8 +49,8 @@ class OrderSettingsController extends Controller
 
         // Statistik
         $totalOrders = Order::count();
-        $pendingOrders = Order::where('status', 'pending')->count();
-        $processingOrders = Order::whereIn('status', ['processing', 'ready'])->count();
+        $pendingOrders = Order::where('status', Order::STATUS_PENDING)->count();
+        $processingOrders = Order::whereIn('status', [Order::STATUS_PAID, Order::STATUS_SHIPPED])->count();
         $deliveryOrders = Order::where('order_type', 'delivery')->count();
 
         return view('admin.orderSettings.index', compact(
@@ -68,7 +68,7 @@ class OrderSettingsController extends Controller
     public function updateStatus(Request $request, Order $order)
     {
         $validated = $request->validate([
-            'status' => 'required|in:pending,processing,ready,completed,cancelled',
+            'status' => 'required|in:' . implode(',', array_keys(Order::orderStatusLabels())),
         ]);
 
         $oldStatus = $order->status;
@@ -78,5 +78,31 @@ class OrderSettingsController extends Controller
             'success',
             "Status pesanan {$order->order_number} diubah dari {$oldStatus} ke {$validated['status']}"
         );
+    }
+
+    /**
+     * Perbarui kurir & nomor resi pengiriman. Mengisi resi otomatis
+     * menyinkronkan status order menjadi 'shipped'.
+     */
+    public function updateTracking(Request $request, Order $order)
+    {
+        $validated = $request->validate([
+            'tracking_number' => 'nullable|string|max:100',
+            'courier_id' => 'nullable|exists:shipping_couriers,id',
+        ]);
+
+        $data = ['tracking_number' => $validated['tracking_number'] ?? null];
+
+        if (! empty($validated['courier_id'])) {
+            $data['courier_id'] = $validated['courier_id'];
+        }
+
+        if (! empty($validated['tracking_number']) && in_array($order->status, [Order::STATUS_PENDING, Order::STATUS_PAID])) {
+            $data['status'] = Order::STATUS_SHIPPED;
+        }
+
+        $order->update($data);
+
+        return back()->with('success', "Nomor resi pesanan {$order->order_number} berhasil diperbarui.");
     }
 }

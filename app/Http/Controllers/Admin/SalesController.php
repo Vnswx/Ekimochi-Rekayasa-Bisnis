@@ -63,8 +63,8 @@ class SalesController extends Controller
             $q->where('status', 'settlement');
         })->sum('total_amount');
         
-        $pendingOrders = Order::where('status', 'pending')->count();
-        $completedOrders = Order::where('status', 'completed')->count();
+        $pendingOrders = Order::where('status', Order::STATUS_PENDING)->count();
+        $completedOrders = Order::where('status', Order::STATUS_DONE)->count();
 
         return view('admin.sales.index', compact(
             'orders',
@@ -80,7 +80,7 @@ class SalesController extends Controller
      */
     public function show(Order $order): View
     {
-        $order->load(['user', 'items.product', 'payment', 'outlet', 'outletTable']);
+        $order->load(['user', 'items.product', 'payment', 'outlet', 'outletTable', 'courier']);
 
         return view('admin.sales.show', compact('order'));
     }
@@ -91,7 +91,7 @@ class SalesController extends Controller
     public function updateStatus(Request $request, Order $order)
     {
         $validated = $request->validate([
-            'status' => 'required|in:pending,processing,ready,completed,cancelled',
+            'status' => 'required|in:' . implode(',', array_keys(Order::orderStatusLabels())),
         ]);
 
         $oldStatus = $order->status;

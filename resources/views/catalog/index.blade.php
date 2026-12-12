@@ -213,6 +213,18 @@
               <i class="fa-solid fa-ban text-xs"></i>
             </button>
             @endif
+            @auth
+            <form method="POST" action="{{ route('wishlist.store', $product) }}" style="display: inline;">
+              @csrf
+              <button type="submit" title="Simpan ke wishlist" class="w-9 h-9 rounded-full bg-white border border-rose-200 text-[#D26986] hover:bg-rose-50 flex items-center justify-center transition">
+                <i class="fa-regular fa-heart text-xs"></i>
+              </button>
+            </form>
+            @else
+            <a href="{{ route('login') }}" title="Simpan ke wishlist" class="w-9 h-9 rounded-full bg-white border border-rose-200 text-[#D26986] hover:bg-rose-50 flex items-center justify-center transition">
+              <i class="fa-regular fa-heart text-xs"></i>
+            </a>
+            @endauth
           </div>
         </div>
         @endforeach

@@ -11,6 +11,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Pesanan contoh (produk yang sudah terjual) untuk halaman:
@@ -83,6 +84,7 @@ class OrderSeeder extends Seeder
         $customers = User::where('role', 'user')->orderBy('id')->get();
         $products = Product::where('status', 'active')->orderBy('id')->get();
         $outlets = Outlet::with('tables')->get();
+        $couriers = \App\Models\ShippingCourier::active()->get();
 
         if ($customers->count() < 2 || $products->count() < 2 || $outlets->isEmpty()) {
             $this->command?->warn('OrderSeeder dilewati: jalankan UserSeeder, OutletSeeder, ProductSeeder, dan CrmSeeder dulu.');
@@ -99,10 +101,10 @@ class OrderSeeder extends Seeder
         );
 
         $statusPool = array_merge(
-            array_fill(0, 34, 'completed'),
+            array_fill(0, 34, 'done'),
             array_fill(0, 9, 'pending'),
-            array_fill(0, 7, 'processing'),
-            array_fill(0, 5, 'ready'),
+            array_fill(0, 7, 'paid'),
+            array_fill(0, 5, 'shipped'),
             array_fill(0, 5, 'cancelled')
         );
 
@@ -113,7 +115,7 @@ class OrderSeeder extends Seeder
         $created = 0;
         $settled = 0.0;
 
-        DB::transaction(function () use ($timestamps, $typePool, $statusPool, $customers, $products, $outlets, &$created, &$settled) {
+        DB::transaction(function () use ($timestamps, $typePool, $statusPool, $customers, $products, $outlets, $couriers, &$created, &$settled) {
             foreach ($timestamps as $index => $createdAt) {
                 $seq = $index + 1;
                 $customer = $this->pickCustomer($customers);
@@ -153,6 +155,7 @@ class OrderSeeder extends Seeder
                 $shippingAddress = null;
                 $deliveryDistance = null;
                 $shippingCost = 0.0;
+                $courierId = null;
 
                 if ($orderType === 'dine_in') {
                     $outlet = $outlets->random();
@@ -164,7 +167,8 @@ class OrderSeeder extends Seeder
                     $outlet = $outlets->random();
                     $outletId = $outlet->id;
                     $deliveryDistance = mt_rand(10, 145) / 10; // 1.0 - 14.5 km
-                    $shippingCost = $this->shippingCost($deliveryDistance);
+                    $shippingCost = $this->shippingCost($deliveryDistance, $couriers);
+                    $courierId = $couriers->isNotEmpty() ? $couriers->random()->id : null;
                     $shippingAddress = $this->demoAddress($customer, $seq);
                 }
 
@@ -179,6 +183,8 @@ class OrderSeeder extends Seeder
                     'order_type' => $orderType,
                     'outlet_id' => $outletId,
                     'outlet_table_id' => $outletTableId,
+                    'courier_id' => $courierId,
+                    'tracking_number' => $courierId ? strtoupper(Str::random(10)) : null,
                     'user_id' => $customer->id,
                     'customer_name' => $customer->name,
                     'customer_email' => $customer->email,
@@ -300,18 +306,25 @@ class OrderSeeder extends Seeder
     private function paymentStatusFor(string $orderStatus, Carbon $createdAt): string
     {
         return match ($orderStatus) {
-            'completed', 'ready' => 'settlement',
-            'processing' => mt_rand(1, 10) <= 7 ? 'settlement' : 'pending',
+            'done', 'shipped' => 'settlement',
+            'paid' => mt_rand(1, 10) <= 7 ? 'settlement' : 'pending',
             'pending' => $createdAt->lt(now()->subDay()) ? 'expire' : 'pending',
             default => ['cancel', 'deny', 'expire'][mt_rand(0, 2)],
         };
     }
 
     /**
-     * Ongkir per jarak, sama dengan aturan CheckoutController.
+     * Ongkir dinamis per kurir (base + per km × jarak); fallback ke tier lama
+     * bila tabel kurir belum terisi.
+     *
+     * @param  \Illuminate\Support\Collection<int, \App\Models\ShippingCourier>  $couriers
      */
-    private function shippingCost(float $distance): float
+    private function shippingCost(float $distance, $couriers): float
     {
+        if ($couriers->isNotEmpty()) {
+            return $couriers->random()->costFor($distance);
+        }
+
         if ($distance <= 5) {
             return 15000.0;
         }

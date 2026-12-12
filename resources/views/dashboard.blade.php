@@ -60,8 +60,8 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
       <!-- Logo -->
       <div class="flex items-center space-x-8">
-        <a href="#" class="flex items-center space-x-2">
-          <img src="{{ asset('images/homepage/logo perusahaan.png') }}" alt="Logo Ekimochi" style="width: 200px;">
+        <a href="{{ route('home') }}" class="flex items-center space-x-2">
+          <img src="{{ \App\Models\Setting::get('logo_path') ? asset('storage/' . \App\Models\Setting::get('logo_path')) : asset('images/homepage/logo perusahaan.png') }}" alt="{{ \App\Models\Setting::get('store_name', 'Ekimochi') }}" style="width: 200px;">
         </a>
         <!-- Navbar Utama Tanpa Dropdown -->
         <nav class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-rose-100 shadow-sm">
@@ -271,7 +271,9 @@
           </div>
           <div class="flex items-center space-x-2 mb-2">
             <span class="bg-rose-50 text-[#D26986] text-xs font-semibold px-2.5 py-0.5 rounded">{{ $product->category->name }}</span>
-            <span class="bg-amber-50 text-amber-700 text-xs font-semibold px-2.5 py-0.5 rounded"><i class="fa-solid fa-star text-amber-400 mr-1"></i>4.9</span>
+            @if($product->rating_count > 0)
+            <span class="bg-amber-50 text-amber-700 text-xs font-semibold px-2.5 py-0.5 rounded"><i class="fa-solid fa-star text-amber-400 mr-1"></i>{{ number_format($product->avg_rating, 1, ',', '.') }}</span>
+            @endif
           </div>
           <h3 class="font-bold text-lg text-gray-800 group-hover:text-[#D26986] transition">{{ $product->name }}</h3>
           <p class="text-gray-500 text-xs mt-1 leading-relaxed">{{ Str::limit($product->description, 80) }}</p>
@@ -492,12 +494,12 @@
       <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-12 border-b border-rose-100">
         <!-- Col 1 -->
         <div class="space-y-4">
-          <img src="{{ asset('images/homepage/logo perusahaan.png') }}" alt="Logo Ekimochi" style="width: 200px;">
-          <p class="text-gray-500 text-xs leading-relaxed">Mochi lembut premium dengan isian buah segar dan lelehan cokelat pilihan yang siap mencerahkan harimu.</p>
+          <img src="{{ \App\Models\Setting::get('logo_path') ? asset('storage/' . \App\Models\Setting::get('logo_path')) : asset('images/homepage/logo perusahaan.png') }}" alt="{{ \App\Models\Setting::get('store_name', 'Ekimochi') }}" style="width: 200px;">
+          <p class="text-gray-500 text-xs leading-relaxed">{{ \App\Models\Setting::get('store_tagline', 'Mochi lembut premium dengan isian buah segar dan lelehan cokelat pilihan yang siap mencerahkan harimu.') }}</p>
           <div class="flex space-x-3 text-gray-500">
-            <a href="#" class="w-8 h-8 rounded-full bg-rose-50 flex items-center justify-center hover:text-[#D26986] transition"><i class="fa-brands fa-instagram"></i></a>
-            <a href="#" class="w-8 h-8 rounded-full bg-rose-50 flex items-center justify-center hover:text-[#D26986] transition"><i class="fa-brands fa-tiktok"></i></a>
-            <a href="#" class="w-8 h-8 rounded-full bg-rose-50 flex items-center justify-center hover:text-[#D26986] transition"><i class="fa-brands fa-whatsapp"></i></a>
+            <a href="{{ \App\Models\Setting::get('social_instagram', 'https://instagram.com') }}" target="_blank" rel="noopener" class="w-8 h-8 rounded-full bg-rose-50 flex items-center justify-center hover:text-[#D26986] transition"><i class="fa-brands fa-instagram"></i></a>
+            <a href="{{ \App\Models\Setting::get('social_tiktok', 'https://tiktok.com') }}" target="_blank" rel="noopener" class="w-8 h-8 rounded-full bg-rose-50 flex items-center justify-center hover:text-[#D26986] transition"><i class="fa-brands fa-tiktok"></i></a>
+            <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', \App\Models\Setting::get('social_whatsapp', '6281234567890')) }}" target="_blank" rel="noopener" class="w-8 h-8 rounded-full bg-rose-50 flex items-center justify-center hover:text-[#D26986] transition"><i class="fa-brands fa-whatsapp"></i></a>
           </div>
         </div>
 
@@ -507,8 +509,10 @@
           <ul class="space-y-2 text-xs text-gray-600">
             <li><a href="#varian" class="hover:text-[#D26986]">Pilihan Rasa Mochi</a></li>
             <li><a href="#paket" class="hover:text-[#D26986]">Paket Kotak Gift Box</a></li>
-            <li><a href="#" class="hover:text-[#D26986]">Voucher Diskon Spesial</a></li>
-            <li><a href="#" class="hover:text-[#D26986]">Katering Acara & Pesta</a></li>
+            <li><a href="{{ route('blog') }}" class="hover:text-[#D26986]">Voucher Diskon Spesial</a></li>
+            <li><a href="{{ route('contact') }}" class="hover:text-[#D26986]">Katering Acara & Pesta</a></li>
+            <li><a href="{{ route('testimonials.index') }}" class="hover:text-[#D26986]">Testimoni Pelanggan</a></li>
+            <li><a href="{{ route('tracking.index') }}" class="hover:text-[#D26986]">Lacak Pesanan</a></li>
           </ul>
         </div>
 
@@ -535,11 +539,12 @@
       </div>
 
       <div class="flex flex-col sm:flex-row items-center justify-between pt-8 text-xs text-gray-500">
-        <p>&copy; 2026 Ekimochi Indonesia. All rights reserved.</p>
+        <p>&copy; 2026 {{ \App\Models\Setting::get('store_name', 'Ekimochi') }} Indonesia. All rights reserved.</p>
         <div class="flex space-x-6 mt-4 sm:mt-0">
-          <a href="#" class="hover:text-[#D26986]">Kebijakan Privasi</a>
-          <a href="#" class="hover:text-[#D26986]">Syarat & Ketentuan</a>
+          <a href="{{ route('privacy') }}" class="hover:text-[#D26986]">Kebijakan Privasi</a>
+          <a href="{{ route('terms') }}" class="hover:text-[#D26986]">Syarat & Ketentuan</a>
           <a href="{{ route('blog') }}" class="hover:text-[#D26986]">Blog</a>
+          <a href="{{ route('contact') }}" class="hover:text-[#D26986]">Kontak</a>
           <a href="#faq" class="hover:text-[#D26986]">FAQ</a>
         </div>
       </div>

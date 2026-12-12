@@ -4,7 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>@yield('title', 'Ekimochi')</title>
+  <title>@yield('title', \App\Models\Setting::get('store_name', 'Ekimochi'))</title>
+  <link rel="icon" type="image/png" href="{{ \App\Models\Setting::get('favicon_path') ? asset('storage/' . \App\Models\Setting::get('favicon_path')) : asset('images/homepage/logo perusahaan.png') }}">
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -38,7 +39,7 @@
       <!-- Logo -->
       <div class="flex items-center space-x-8">
         <a href="{{ route('home') }}" class="flex items-center space-x-2">
-          <img src="{{ asset('images/homepage/logo perusahaan.png') }}" alt="Logo Ekimochi" style="width: 200px;">
+          <img src="{{ \App\Models\Setting::get('logo_path') ? asset('storage/' . \App\Models\Setting::get('logo_path')) : asset('images/homepage/logo perusahaan.png') }}" alt="{{ \App\Models\Setting::get('store_name', 'Ekimochi') }}" style="width: 200px;">
         </a>
         <!-- Navbar Utama Tanpa Dropdown -->
         <nav class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-rose-100 shadow-sm">
@@ -74,6 +75,10 @@
         </a>
         
         @auth
+        <!-- Wishlist Button -->
+        <a href="{{ route('wishlist.index') }}" title="Wishlist" class="relative p-2 text-gray-600 hover:text-[#D26986] transition rounded-full hover:bg-rose-50 {{ request()->routeIs('wishlist.*') ? 'text-[#D26986] bg-rose-50' : '' }}">
+          <i class="fa-regular fa-heart text-lg"></i>
+        </a>
         <!-- Notification Bell -->
         <a href="{{ route('notification.index') }}" title="Notifikasi"
            class="relative p-2 text-gray-600 hover:text-[#D26986] transition rounded-full hover:bg-rose-50 {{ request()->routeIs('notification.*') ? 'text-[#D26986] bg-rose-50' : '' }}">
@@ -168,18 +173,32 @@
     @yield('content')
   </main>
 
-  <!-- Search Modal (Global) -->\n  <div id="search-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-start justify-center pt-20 px-4 hidden">\n    <div class="bg-white rounded-3xl w-full max-w-xl p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in duration-200">\n      <div class="flex items-center justify-between border-b border-rose-100 pb-3">\n        <h3 class="font-bold text-gray-800 text-base"><i class="fa-solid fa-magnifying-glass text-[#D26986] mr-2"></i> Cari Varian Mochi</h3>\n        <button onclick="closeSearchModal()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-lg"></i></button>\n      </div>\n      <input type="text" id="search-input" oninput="handleSearch(this.value)" placeholder="Ketik nama mochi atau kategori..." class="w-full px-4 py-3 rounded-2xl border border-rose-200 focus:outline-none focus:border-[#D26986] text-sm">\n      <div id="search-results" class="max-h-96 overflow-y-auto space-y-2">\n        <p class="text-xs text-gray-400 text-center py-4">Ketik untuk mencari produk...</p>\n      </div>\n    </div>\n  </div>\n\n  <!-- Footer -->
+  <!-- Search Modal (Global) -->
+  <div id="search-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-start justify-center pt-20 px-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-xl p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in duration-200">
+      <div class="flex items-center justify-between border-b border-rose-100 pb-3">
+        <h3 class="font-bold text-gray-800 text-base"><i class="fa-solid fa-magnifying-glass text-[#D26986] mr-2"></i> Cari Varian Mochi</h3>
+        <button onclick="closeSearchModal()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <input type="text" id="search-input" oninput="handleSearch(this.value)" placeholder="Ketik nama mochi atau kategori..." class="w-full px-4 py-3 rounded-2xl border border-rose-200 focus:outline-none focus:border-[#D26986] text-sm">
+      <div id="search-results" class="max-h-96 overflow-y-auto space-y-2">
+        <p class="text-xs text-gray-400 text-center py-4">Ketik untuk mencari produk...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
   <footer id="outlet" class="bg-white border-t border-rose-100 pt-16 pb-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-12 border-b border-rose-100">
         <!-- Col 1 -->
         <div class="space-y-4">
-          <img src="{{ asset('images/homepage/logo perusahaan.png') }}" alt="Logo Ekimochi" style="width: 200px;">
-          <p class="text-gray-500 text-xs leading-relaxed">Mochi lembut premium dengan isian buah segar dan lelehan cokelat pilihan yang siap mencerahkan harimu.</p>
+          <img src="{{ \App\Models\Setting::get('logo_path') ? asset('storage/' . \App\Models\Setting::get('logo_path')) : asset('images/homepage/logo perusahaan.png') }}" alt="{{ \App\Models\Setting::get('store_name', 'Ekimochi') }}" style="width: 200px;">
+          <p class="text-gray-500 text-xs leading-relaxed">{{ \App\Models\Setting::get('store_tagline', 'Mochi lembut premium dengan isian buah segar dan lelehan cokelat pilihan.') }}</p>
           <div class="flex space-x-3 text-gray-500">
-            <a href="{{ route('home') }}" class="w-8 h-8 rounded-full bg-rose-50 flex items-center justify-center hover:text-[#D26986] transition"><i class="fa-brands fa-instagram"></i></a>
-            <a href="{{ route('home') }}" class="w-8 h-8 rounded-full bg-rose-50 flex items-center justify-center hover:text-[#D26986] transition"><i class="fa-brands fa-tiktok"></i></a>
-            <a href="{{ route('home') }}" class="w-8 h-8 rounded-full bg-rose-50 flex items-center justify-center hover:text-[#D26986] transition"><i class="fa-brands fa-whatsapp"></i></a>
+            <a href="{{ \App\Models\Setting::get('social_instagram', 'https://instagram.com') }}" target="_blank" rel="noopener" class="w-8 h-8 rounded-full bg-rose-50 flex items-center justify-center hover:text-[#D26986] transition"><i class="fa-brands fa-instagram"></i></a>
+            <a href="{{ \App\Models\Setting::get('social_tiktok', 'https://tiktok.com') }}" target="_blank" rel="noopener" class="w-8 h-8 rounded-full bg-rose-50 flex items-center justify-center hover:text-[#D26986] transition"><i class="fa-brands fa-tiktok"></i></a>
+            <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', \App\Models\Setting::get('social_whatsapp', '6281234567890')) }}" target="_blank" rel="noopener" class="w-8 h-8 rounded-full bg-rose-50 flex items-center justify-center hover:text-[#D26986] transition"><i class="fa-brands fa-whatsapp"></i></a>
           </div>
         </div>
 
@@ -189,8 +208,10 @@
           <ul class="space-y-2 text-xs text-gray-600">
             <li><a href="{{ route('home') }}#varian" class="hover:text-[#D26986]">Pilihan Rasa Mochi</a></li>
             <li><a href="{{ route('home') }}#paket" class="hover:text-[#D26986]">Paket Kotak Gift Box</a></li>
-            <li><a href="{{ route('home') }}" class="hover:text-[#D26986]">Voucher Diskon Spesial</a></li>
-            <li><a href="{{ route('home') }}" class="hover:text-[#D26986]">Katering Acara & Pesta</a></li>
+            <li><a href="{{ route('blog') }}" class="hover:text-[#D26986]">Voucher Diskon Spesial</a></li>
+            <li><a href="{{ route('contact') }}" class="hover:text-[#D26986]">Katering Acara & Pesta</a></li>
+            <li><a href="{{ route('testimonials.index') }}" class="hover:text-[#D26986]">Testimoni Pelanggan</a></li>
+            <li><a href="{{ route('tracking.index') }}" class="hover:text-[#D26986]">Lacak Pesanan</a></li>
           </ul>
         </div>
 
@@ -198,9 +219,9 @@
         <div>
           <h4 class="font-bold text-gray-900 text-sm mb-4">Pusat Outlet</h4>
           <ul class="space-y-2 text-xs text-gray-600">
-            <li><span class="font-semibold text-gray-800">Jakarta Selatan:</span> Senayan City Lt. LG</li>
-            <li><span class="font-semibold text-gray-800">Bandung:</span> Jl. Riau No. 54</li>
-            <li><span class="font-semibold text-gray-800">Surabaya:</span> Tunjungan Plaza 3</li>
+            <li><span class="font-semibold text-gray-800">Alamat:</span> {{ \App\Models\Setting::get('contact_address', 'Senayan City Lt. LG, Jakarta Selatan') }}</li>
+            <li><span class="font-semibold text-gray-800">Telepon:</span> {{ \App\Models\Setting::get('contact_phone', '+62 812-3456-7890') }}</li>
+            <li><span class="font-semibold text-gray-800">Email:</span> {{ \App\Models\Setting::get('contact_email', 'halo@ekimochi.id') }}</li>
             <li><span class="font-semibold text-gray-800">Jam Operasional:</span> 10.00 - 21.00 WIB</li>
           </ul>
         </div>
@@ -217,13 +238,119 @@
       </div>
 
       <div class="flex flex-col sm:flex-row items-center justify-between pt-8 text-xs text-gray-500">
-        <p>&copy; 2026 Ekimochi Indonesia. All rights reserved.</p>
+        <p>&copy; 2026 {{ \App\Models\Setting::get('store_name', 'Ekimochi') }} Indonesia. All rights reserved.</p>
         <div class="flex space-x-6 mt-4 sm:mt-0">
-          <a href="{{ route('home') }}" class="hover:text-[#D26986]">Kebijakan Privasi</a>
-          <a href="{{ route('home') }}" class="hover:text-[#D26986]">Syarat & Ketentuan</a>
+          <a href="{{ route('privacy') }}" class="hover:text-[#D26986]">Kebijakan Privasi</a>
+          <a href="{{ route('terms') }}" class="hover:text-[#D26986]">Syarat & Ketentuan</a>
           <a href="{{ route('blog') }}" class="hover:text-[#D26986]">Blog</a>
+          <a href="{{ route('contact') }}" class="hover:text-[#D26986]">Kontak</a>
           <a href="{{ route('faq') }}" class="hover:text-[#D26986]">FAQ</a>
         </div>
       </div>
     </div>
-  </footer>\n\n  <!-- Global Search JavaScript -->\n  <script>\n    function toggleMobileMenu() {\n      const menu = document.getElementById('mobile-menu');\n      menu.classList.toggle('hidden');\n    }\n\n    function openSearchModal() {\n      document.getElementById('search-modal').classList.remove('hidden');\n      document.getElementById('search-input').focus();\n    }\n\n    function closeSearchModal() {\n      document.getElementById('search-modal').classList.add('hidden');\n      document.getElementById('search-input').value = '';\n      document.getElementById('search-results').innerHTML = '<p class="text-xs text-gray-400 text-center py-4">Ketik untuk mencari produk...</p>';\n    }\n\n    function handleSearch(query) {\n      const resultsContainer = document.getElementById('search-results');\n      if (!query.trim()) {\n        resultsContainer.innerHTML = `<p class="text-xs text-gray-400 text-center py-4">Ketik untuk mencari produk...</p>`;\n        return;\n      }\n\n      // Data produk dari backend (aman dari XSS dengan JSON encoding)\n      const products = @json($searchProducts ?? []);\n\n      const filtered = products.filter(p => \n        p.name.toLowerCase().includes(query.toLowerCase()) ||\n        (p.category && p.category.toLowerCase().includes(query.toLowerCase()))\n      );\n\n      if (filtered.length === 0) {\n        resultsContainer.innerHTML = `<p class="text-xs text-gray-400 text-center py-4">Produk tidak ditemukan.</p>`;\n        return;\n      }\n\n      let html = '';\n      filtered.slice(0, 8).forEach(item => {\n        const productUrl = `/products/${item.id}`;\n        const addToCartUrl = `/cart/add/${item.id}`;\n        \n        if (item.stock > 0) {\n          html += `\n            <div class="flex items-center justify-between p-3 rounded-xl hover:bg-rose-50 transition border border-transparent hover:border-rose-200">\n                <a href="${productUrl}" class="flex items-center space-x-3 flex-1" onclick="closeSearchModal()">\n                    <img src="${item.image}" alt="${item.name}" class="w-10 h-10 rounded-lg object-cover" onerror="this.src='/images/placeholder.png'">\n                    <div>\n                        <h4 class="font-bold text-xs text-gray-800">${item.name}</h4>\n                        <p class="text-[10px] text-[#D26986] font-semibold">Rp ${item.price.toLocaleString('id-ID')}</p>\n                        <p class="text-[9px] text-gray-500">Stok: ${item.stock} | ${item.category || 'Uncategorized'}</p>\n                    </div>\n                </a>\n                <form method="POST" action="${addToCartUrl}" class="inline">\n                    <input type="hidden" name="_token" value="{{ csrf_token() }}">\n                    <input type="hidden" name="quantity" value="1">\n                    <button type="submit" class="text-xs text-[#D26986] font-bold px-3 py-2 rounded-lg hover:bg-rose-100 transition">\n                        <i class="fa-solid fa-plus"></i> Tambah\n                    </button>\n                </form>\n            </div>\n          `;\n        } else {\n          html += `\n            <a href="${productUrl}" onclick="closeSearchModal()" class="flex items-center justify-between p-3 rounded-xl bg-gray-50 opacity-60 hover:opacity-80 transition">\n                <div class="flex items-center space-x-3">\n                    <img src="${item.image}" alt="${item.name}" class="w-10 h-10 rounded-lg object-cover grayscale">\n                    <div>\n                        <h4 class="font-bold text-xs text-gray-500">${item.name}</h4>\n                        <p class="text-[10px] text-gray-400 font-semibold">Stok Habis</p>\n                    </div>\n                </div>\n                <span class="text-xs text-gray-400"><i class="fa-solid fa-ban"></i></span>\n            </a>\n          `;\n        }\n      });\n      \n      if (filtered.length > 8) {\n        html += `<p class="text-[10px] text-gray-400 text-center pt-2">Dan ${filtered.length - 8} produk lainnya...</p>`;\n      }\n      \n      resultsContainer.innerHTML = html;\n    }\n\n    // Close modal when clicking outside\n    document.addEventListener('click', function(event) {\n      const modal = document.getElementById('search-modal');\n      if (event.target === modal) {\n        closeSearchModal();\n      }\n    });\n\n    // Close modal with Escape key\n    document.addEventListener('keydown', function(event) {\n      if (event.key === 'Escape') {\n        closeSearchModal();\n      }\n    });\n  </script>\n\n</body>\n</html>
+  </footer>
+
+  <!-- Global Search JavaScript -->
+  <script>
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+    }
+
+    function openSearchModal() {
+      document.getElementById('search-modal').classList.remove('hidden');
+      document.getElementById('search-input').focus();
+    }
+
+    function closeSearchModal() {
+      document.getElementById('search-modal').classList.add('hidden');
+      document.getElementById('search-input').value = '';
+      document.getElementById('search-results').innerHTML = '<p class="text-xs text-gray-400 text-center py-4">Ketik untuk mencari produk...</p>';
+    }
+
+    function handleSearch(query) {
+      const resultsContainer = document.getElementById('search-results');
+      if (!query.trim()) {
+        resultsContainer.innerHTML = `<p class="text-xs text-gray-400 text-center py-4">Ketik untuk mencari produk...</p>`;
+        return;
+      }
+
+      // Data produk dari backend (aman dari XSS dengan JSON encoding)
+      const products = @json($searchProducts ?? []);
+
+      const filtered = products.filter(p => 
+        p.name.toLowerCase().includes(query.toLowerCase()) ||
+        (p.category && p.category.toLowerCase().includes(query.toLowerCase()))
+      );
+
+      if (filtered.length === 0) {
+        resultsContainer.innerHTML = `<p class="text-xs text-gray-400 text-center py-4">Produk tidak ditemukan.</p>`;
+        return;
+      }
+
+      let html = '';
+      filtered.slice(0, 8).forEach(item => {
+        const productUrl = `/products/${item.id}`;
+        const addToCartUrl = `/cart/add/${item.id}`;
+        
+        if (item.stock > 0) {
+          html += `
+            <div class="flex items-center justify-between p-3 rounded-xl hover:bg-rose-50 transition border border-transparent hover:border-rose-200">
+                <a href="${productUrl}" class="flex items-center space-x-3 flex-1" onclick="closeSearchModal()">
+                    <img src="${item.image}" alt="${item.name}" class="w-10 h-10 rounded-lg object-cover" onerror="this.src='/images/placeholder.png'">
+                    <div>
+                        <h4 class="font-bold text-xs text-gray-800">${item.name}</h4>
+                        <p class="text-[10px] text-[#D26986] font-semibold">Rp ${item.price.toLocaleString('id-ID')}</p>
+                        <p class="text-[9px] text-gray-500">Stok: ${item.stock} | ${item.category || 'Uncategorized'}</p>
+                    </div>
+                </a>
+                <form method="POST" action="${addToCartUrl}" class="inline">
+                    <input type="hidden" name="_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" class="text-xs text-[#D26986] font-bold px-3 py-2 rounded-lg hover:bg-rose-100 transition">
+                        <i class="fa-solid fa-plus"></i> Tambah
+                    </button>
+                </form>
+            </div>
+          `;
+        } else {
+          html += `
+            <a href="${productUrl}" onclick="closeSearchModal()" class="flex items-center justify-between p-3 rounded-xl bg-gray-50 opacity-60 hover:opacity-80 transition">
+                <div class="flex items-center space-x-3">
+                    <img src="${item.image}" alt="${item.name}" class="w-10 h-10 rounded-lg object-cover grayscale">
+                    <div>
+                        <h4 class="font-bold text-xs text-gray-500">${item.name}</h4>
+                        <p class="text-[10px] text-gray-400 font-semibold">Stok Habis</p>
+                    </div>
+                </div>
+                <span class="text-xs text-gray-400"><i class="fa-solid fa-ban"></i></span>
+            </a>
+          `;
+        }
+      });
+      
+      if (filtered.length > 8) {
+        html += `<p class="text-[10px] text-gray-400 text-center pt-2">Dan ${filtered.length - 8} produk lainnya...</p>`;
+      }
+      
+      resultsContainer.innerHTML = html;
+    }
+
+    // Close modal when clicking outside
+    document.addEventListener('click', function(event) {
+      const modal = document.getElementById('search-modal');
+      if (event.target === modal) {
+        closeSearchModal();
+      }
+    });
+
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') {
+        closeSearchModal();
+      }
+    });
+  </script>
+
+</body>
+</html>

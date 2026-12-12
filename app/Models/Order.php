@@ -17,6 +17,8 @@ class Order extends Model
         'order_type',
         'outlet_id',
         'outlet_table_id',
+        'courier_id',
+        'tracking_number',
         'user_id',
         'customer_name',
         'customer_email',
@@ -41,6 +43,30 @@ class Order extends Model
         'total_amount' => 'decimal:2',
         'estimated_ready_time' => 'datetime',
     ];
+
+    // Daftar status resmi pesanan (selaras dengan PaymentController & tampilan):
+    // pending -> paid -> shipped -> done, plus cancelled.
+    public const STATUS_PENDING = 'pending';
+    public const STATUS_PAID = 'paid';
+    public const STATUS_SHIPPED = 'shipped';
+    public const STATUS_DONE = 'done';
+    public const STATUS_CANCELLED = 'cancelled';
+
+    public static function orderStatusLabels(): array
+    {
+        return [
+            self::STATUS_PENDING => 'Menunggu Pembayaran',
+            self::STATUS_PAID => 'Dibayar',
+            self::STATUS_SHIPPED => 'Dikirim',
+            self::STATUS_DONE => 'Selesai',
+            self::STATUS_CANCELLED => 'Dibatalkan',
+        ];
+    }
+
+    public static function statusLabel(string $status): string
+    {
+        return self::orderStatusLabels()[$status] ?? ucfirst($status);
+    }
 
     public static function generateOrderNumber(): string
     {
@@ -74,6 +100,16 @@ class Order extends Model
     public function outletTable(): BelongsTo
     {
         return $this->belongsTo(OutletTable::class);
+    }
+
+    public function courier(): BelongsTo
+    {
+        return $this->belongsTo(ShippingCourier::class);
+    }
+
+    public function returns(): HasMany
+    {
+        return $this->hasMany(OrderReturn::class);
     }
 
     public function isPaid(): bool
