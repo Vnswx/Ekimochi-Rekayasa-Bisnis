@@ -80,8 +80,8 @@ class DashboardController extends Controller
         })->sum('total_amount');
         
         $pendingOrders = \App\Models\Order::where('status', \App\Models\Order::STATUS_PENDING)->count();
-        $processingOrders = \App\Models\Order::where('status', \App\Models\Order::STATUS_PAID)->count();
-        $completedOrders = \App\Models\Order::where('status', \App\Models\Order::STATUS_DONE)->count();
+        $processingOrders = \App\Models\Order::where('status', \App\Models\Order::STATUS_PROCESSING)->count();
+        $completedOrders = \App\Models\Order::where('status', \App\Models\Order::STATUS_COMPLETED)->count();
         
         // Today's sales
         $todayOrders = \App\Models\Order::whereDate('created_at', today())->count();

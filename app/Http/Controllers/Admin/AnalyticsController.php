@@ -64,9 +64,9 @@ class AnalyticsController extends Controller
             ->pluck('jumlah', 'status');
         $statusLabels = [
             'pending' => 'Menunggu',
-            'paid' => 'Dibayar',
+            'processing' => 'Dibayar',
             'shipped' => 'Dikirim',
-            'done' => 'Selesai',
+            'completed' => 'Selesai',
             'cancelled' => 'Dibatalkan',
         ];
         $orderStatusLabels = collect($statusLabels)->values();

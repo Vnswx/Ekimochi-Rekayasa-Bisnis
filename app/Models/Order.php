@@ -34,6 +34,7 @@ class Order extends Model
         'promo_id',
         'promo_name',
         'discount_amount',
+        'received_at',
     ];
 
     protected $casts = [
@@ -42,23 +43,24 @@ class Order extends Model
         'delivery_distance' => 'decimal:2',
         'total_amount' => 'decimal:2',
         'estimated_ready_time' => 'datetime',
+        'received_at' => 'datetime',
     ];
 
-    // Daftar status resmi pesanan (selaras dengan PaymentController & tampilan):
-    // pending -> paid -> shipped -> done, plus cancelled.
+    // Status resmi pesanan (selaras dengan PaymentController & tampilan):
+    // pending -> processing -> completed, plus shipped (kurir) dan cancelled.
     public const STATUS_PENDING = 'pending';
-    public const STATUS_PAID = 'paid';
+    public const STATUS_PROCESSING = 'processing';
     public const STATUS_SHIPPED = 'shipped';
-    public const STATUS_DONE = 'done';
+    public const STATUS_COMPLETED = 'completed';
     public const STATUS_CANCELLED = 'cancelled';
 
     public static function orderStatusLabels(): array
     {
         return [
             self::STATUS_PENDING => 'Menunggu Pembayaran',
-            self::STATUS_PAID => 'Dibayar',
+            self::STATUS_PROCESSING => 'Dibayar',
             self::STATUS_SHIPPED => 'Dikirim',
-            self::STATUS_DONE => 'Selesai',
+            self::STATUS_COMPLETED => 'Selesai',
             self::STATUS_CANCELLED => 'Dibatalkan',
         ];
     }
@@ -109,7 +111,7 @@ class Order extends Model
 
     public function returns(): HasMany
     {
-        return $this->hasMany(OrderReturn::class);
+        return $this->hasMany(ReturnRequest::class);
     }
 
     public function isPaid(): bool

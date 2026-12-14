@@ -3,101 +3,79 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\OrderReturn;
-use App\Models\Payment;
+use App\Models\ReturnRequest;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Illuminate\Support\Facades\DB;
 
 class ReturnController extends Controller
 {
-    /**
-     * Daftar pengajuan retur.
-     */
-    public function index(Request $request): View
+    public function index(Request $request)
     {
-        $query = OrderReturn::with(['user', 'order'])
-            ->latest();
+        $query = ReturnRequest::with(['order', 'user'])->latest();
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        $returns = $query->paginate(15)->withQueryString();
+        $returns = $query->paginate(20)->withQueryString();
 
-        $pendingCount = OrderReturn::where('status', OrderReturn::STATUS_PENDING)->count();
-
-        return view('admin.returns.index', compact('returns', 'pendingCount'));
+        return view('admin.returns.index', compact('returns'));
     }
 
-    /**
-     * Detail pengajuan retur.
-     */
-    public function show(OrderReturn $return): View
+    public function show(ReturnRequest $return)
     {
-        $return->load(['user', 'order.items', 'order.payment']);
+        $return->load(['order.items', 'user', 'payment']);
 
         return view('admin.returns.show', compact('return'));
     }
 
-    /**
-     * Setujui retur + eksekusi refund (dicatat di payments) lalu selesaikan.
-     */
-    public function approve(Request $request, OrderReturn $return)
+    public function update(Request $request, ReturnRequest $return)
     {
         $validated = $request->validate([
-            'refund_amount' => 'required|numeric|min:0|max:' . $return->order->total_amount,
+            'status' => 'required|in:diajukan,disetujui,ditolak,selesai',
+            'refund_amount' => 'nullable|numeric|min:0',
+            'refund_status' => 'required|in:none,pending,done',
             'admin_note' => 'nullable|string|max:1000',
         ]);
 
-        if ($return->status === OrderReturn::STATUS_COMPLETED) {
-            return back()->with('error', 'Refund untuk retur ini sudah dieksekusi.');
+        $refund = (float) ($validated['refund_amount'] ?? 0);
+
+        if ($validated['status'] === 'selesai' && $return->type === 'retur') {
+            abort_if($refund <= 0, 422, 'Refund wajib diisi lebih dari 0 untuk retur.');
+            abort_if(
+                $refund > (float) $return->order->total_amount,
+                422,
+                'Refund tidak boleh melebihi total pesanan.'
+            );
         }
 
-        // Catat refund sebagai payment record terpisah (status 'refund')
-        $refundPayment = Payment::where('order_id', $return->order_id)
-            ->where('payment_method', 'refund')
-            ->where('status', 'refund')
-            ->first();
+        DB::transaction(function () use ($return, $validated, $refund) {
+            // Lock agar klik ganda tidak menambah stok dua kali
+            $locked = ReturnRequest::lockForUpdate()->find($return->id);
 
-        if (! $refundPayment) {
-            Payment::create([
-                'order_id' => $return->order_id,
-                'payment_method' => 'refund',
-                'transaction_id' => 'REF-' . $return->return_number,
-                'payment_type' => 'refund',
-                'amount' => $validated['refund_amount'],
-                'status' => 'refund',
-                'paid_at' => now(),
+            $restockNow = $validated['status'] === 'selesai'
+                && $locked->type === 'retur'
+                && !$locked->stock_restored;
+
+            if ($restockNow) {
+                foreach ($locked->order->items as $item) {
+                    if ($item->product_id) {
+                        \App\Models\Product::where('id', $item->product_id)
+                            ->increment('stock', $item->quantity);
+                    }
+                }
+            }
+
+            $locked->update([
+                'status' => $validated['status'],
+                'refund_amount' => $refund,
+                'refund_status' => $validated['refund_status'],
+                'admin_note' => $validated['admin_note'] ?? null,
+                'stock_restored' => $locked->stock_restored || $restockNow,
             ]);
-        }
+        });
 
-        $return->update([
-            'status' => OrderReturn::STATUS_COMPLETED,
-            'refund_amount' => $validated['refund_amount'],
-            'admin_note' => $validated['admin_note'] ?? null,
-            'refunded_at' => now(),
-        ]);
-
-        return redirect()
-            ->route('admin.returns.index')
-            ->with('success', "Retur {$return->return_number} disetujui dan refund Rp "
-                . number_format($validated['refund_amount'], 0, ',', '.') . ' dicatat di pembayaran.');
-    }
-
-    /**
-     * Tolak pengajuan retur.
-     */
-    public function reject(Request $request, OrderReturn $return)
-    {
-        $validated = $request->validate([
-            'admin_note' => 'nullable|string|max:1000',
-        ]);
-
-        $return->update([
-            'status' => OrderReturn::STATUS_REJECTED,
-            'admin_note' => $validated['admin_note'] ?? null,
-        ]);
-
-        return back()->with('success', "Retur {$return->return_number} ditolak.");
+        return redirect()->route('admin.returns.show', $return)
+            ->with('success', 'Pengajuan diperbarui. Catatan: refund belum dikirim lewat Midtrans, hanya dicatat.');
     }
 }

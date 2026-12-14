@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Expense;
 use App\Models\Order;
-use App\Models\OrderReturn;
 use App\Models\Payment;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -36,10 +35,10 @@ class FinanceController extends Controller
         })->count();
 
         // Refund RMA yang sudah dieksekusi dalam periode
-        $refunds = (float) OrderReturn::where('status', OrderReturn::STATUS_COMPLETED)
-            ->whereNotNull('refunded_at')
-            ->where('refunded_at', '>=', $from->startOfDay())
-            ->where('refunded_at', '<=', $to)
+        $refunds = (float) \App\Models\ReturnRequest::where('status', 'selesai')
+            ->where('refund_status', 'done')
+            ->whereNotNull('refund_amount')
+            ->where('refund_amount', '>', 0)
             ->sum('refund_amount');
 
         // Pengeluaran dalam periode

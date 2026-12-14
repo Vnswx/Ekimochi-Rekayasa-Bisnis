@@ -101,9 +101,9 @@ class OrderSeeder extends Seeder
         );
 
         $statusPool = array_merge(
-            array_fill(0, 34, 'done'),
+            array_fill(0, 34, 'completed'),
             array_fill(0, 9, 'pending'),
-            array_fill(0, 7, 'paid'),
+            array_fill(0, 7, 'processing'),
             array_fill(0, 5, 'shipped'),
             array_fill(0, 5, 'cancelled')
         );
@@ -218,13 +218,12 @@ class OrderSeeder extends Seeder
 
                 $payment = new Payment([
                     'order_id' => $order->id,
-                    'payment_method' => 'midtrans',
                     'transaction_id' => $transactionId,
                     'payment_type' => $paymentStatus === 'pending' ? 'pending' : $paymentType,
                     'amount' => $totalAmount,
                     'status' => $paymentStatus,
                     'paid_at' => $paymentStatus === 'settlement' ? $createdAt->copy()->addMinutes(mt_rand(1, 25)) : null,
-                    'payment_url' => 'https://app.sandbox.midtrans.com/snap/v2/vtweb/demo-'.$order->order_number,
+                    'redirect_url' => 'https://app.sandbox.midtrans.com/snap/v2/vtweb/demo-'.$order->order_number,
                     'midtrans_response' => json_encode([
                         'transaction_id' => $transactionId,
                         'order_id' => $order->order_number,
@@ -306,8 +305,8 @@ class OrderSeeder extends Seeder
     private function paymentStatusFor(string $orderStatus, Carbon $createdAt): string
     {
         return match ($orderStatus) {
-            'done', 'shipped' => 'settlement',
-            'paid' => mt_rand(1, 10) <= 7 ? 'settlement' : 'pending',
+            'completed', 'shipped' => 'settlement',
+            'processing' => mt_rand(1, 10) <= 7 ? 'settlement' : 'pending',
             'pending' => $createdAt->lt(now()->subDay()) ? 'expire' : 'pending',
             default => ['cancel', 'deny', 'expire'][mt_rand(0, 2)],
         };

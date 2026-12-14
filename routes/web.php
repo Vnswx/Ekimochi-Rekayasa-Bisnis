@@ -58,12 +58,18 @@ Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard
 // FAQ Page
 Route::view('/faq', 'faq')->name('faq');
 
+// Ulasan produk (pelanggan login, validasi pembelian di controller)
+Route::post('/products/{product}/testimoni', [App\Http\Controllers\TestimonialController::class, 'store'])
+    ->middleware('auth')->name('catalog.testimonial.store');
+
+// Halaman legal
+Route::view('/syarat-ketentuan', 'legal.terms')->name('terms');
+Route::view('/kebijakan-privasi', 'legal.privacy')->name('privacy');
+
 // About Page
 Route::view('/about', 'about')->name('about');
 
 // Halaman statis legal & kontak
-Route::view('/syarat-dan-ketentuan', 'terms')->name('terms');
-Route::view('/kebijakan-privasi', 'privacy')->name('privacy');
 Route::view('/kontak', 'contact')->name('contact');
 
 // Outlets Page
@@ -123,15 +129,16 @@ Route::middleware('auth')->group(function () {
     Route::post('/wishlist/{product}/move-to-cart', [App\Http\Controllers\WishlistController::class, 'moveToCart'])->name('wishlist.moveToCart');
     Route::delete('/wishlist/{product}', [App\Http\Controllers\WishlistController::class, 'destroy'])->name('wishlist.destroy');
 
-    // Retur / Pengembalian (RMA) dari akun pelanggan
-    Route::get('/retur', [App\Http\Controllers\ReturnRequestController::class, 'index'])->name('returns.index');
-    Route::post('/retur', [App\Http\Controllers\ReturnRequestController::class, 'store'])->name('returns.store');
-
     // Preferensi & Riwayat Notifikasi
     Route::get('/notification', [NotificationController::class, 'index'])->name('notification.index');
     Route::put('/notification', [NotificationController::class, 'update'])->name('notification.update');
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notification.readAll');
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notification.read');
+
+    // Riwayat pesanan & RMA (pelanggan)
+    Route::get('/orders/{order}', [App\Http\Controllers\OrderController::class, 'show'])->name('orders.show');
+    Route::get('/orders/{order}/retur', [App\Http\Controllers\ReturnController::class, 'create'])->name('orders.retur.create');
+    Route::post('/orders/{order}/retur', [App\Http\Controllers\ReturnController::class, 'store'])->name('orders.retur.store');
 
     // Checkout
     Route::get('/checkout', [App\Http\Controllers\CheckoutController::class, 'index'])->name('checkout.index');
@@ -175,6 +182,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/sales/{order}', [\App\Http\Controllers\Admin\SalesController::class, 'show'])->name('sales.show');
         Route::put('/sales/{order}/status', [\App\Http\Controllers\Admin\SalesController::class, 'updateStatus'])->name('sales.updateStatus');
         
+        // Retur & Tukar (RMA)
+        Route::get('/returns', [\App\Http\Controllers\Admin\ReturnController::class, 'index'])->name('returns.index');
+        Route::get('/returns/{return}', [\App\Http\Controllers\Admin\ReturnController::class, 'show'])->name('returns.show');
+        Route::patch('/returns/{return}', [\App\Http\Controllers\Admin\ReturnController::class, 'update'])->name('returns.update');
+
         // Outlets & Tables
         Route::get('/outlets', function() {
             $outlets = App\Models\Outlet::with('tables')->get();
@@ -194,12 +206,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/order-settings', [\App\Http\Controllers\Admin\OrderSettingsController::class, 'index'])->name('orderSettings.index');
         Route::put('/order-settings/{order}/status', [\App\Http\Controllers\Admin\OrderSettingsController::class, 'updateStatus'])->name('orderSettings.updateStatus');
         Route::put('/order-settings/{order}/tracking', [\App\Http\Controllers\Admin\OrderSettingsController::class, 'updateTracking'])->name('orderSettings.updateTracking');
-
-        // Retur / Pengembalian (RMA) — proses admin
-        Route::get('/returns', [\App\Http\Controllers\Admin\ReturnController::class, 'index'])->name('returns.index');
-        Route::get('/returns/{return}', [\App\Http\Controllers\Admin\ReturnController::class, 'show'])->name('returns.show');
-        Route::put('/returns/{return}/approve', [\App\Http\Controllers\Admin\ReturnController::class, 'approve'])->name('returns.approve');
-        Route::put('/returns/{return}/reject', [\App\Http\Controllers\Admin\ReturnController::class, 'reject'])->name('returns.reject');
 
         // Laporan Keuangan (laba/rugi + pengeluaran)
         Route::get('/financial', [\App\Http\Controllers\Admin\FinanceController::class, 'index'])->name('financial.index');

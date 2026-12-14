@@ -162,7 +162,7 @@
                     <div class="flex-1">
                       <h3 class="font-bold text-gray-900">{{ $outlet->name }}</h3>
                       <p class="text-sm text-gray-600 mt-1">{{ $outlet->address }}</p>
-                      <p class="text-sm text-gray-500 mt-1">{{ $outlet->city }} • {{ $outlet->phone }}</p>
+                      <p class="text-sm text-gray-500 mt-1">{{ $outlet->city }} â€¢ {{ $outlet->phone }}</p>
                     </div>
                   </div>
                 </div>
@@ -253,8 +253,6 @@
                   </p>
                 @enderror
               </div>
-            </div>
-          </div>
         </div>
 
         <!-- Customer Information -->
@@ -363,11 +361,11 @@
             <div class="flex items-start space-x-3 pb-4 border-b border-gray-100">
               <div class="flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden bg-gradient-to-br from-[#FBE8EE] to-white border border-rose-100">
                 @if($item['product']->image)
-                  <img src="{{ asset('storage/' . $item['product']->image) }}" 
+                  <img src="{{ $item['product']->image_url }}" 
                        alt="{{ $item['product']->name }}" 
                        class="w-full h-full object-cover">
                 @else
-                  <div class="w-full h-full flex items-center justify-center text-2xl">🍡</div>
+                  <div class="w-full h-full flex items-center justify-center text-2xl">ðŸ¡</div>
                 @endif
               </div>
               <div class="flex-1 min-w-0">

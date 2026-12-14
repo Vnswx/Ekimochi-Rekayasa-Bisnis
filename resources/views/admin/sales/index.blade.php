@@ -253,9 +253,9 @@
                 @php
                   $statusBadge = [
                     'pending' => ['bg-gray-100 text-gray-800', 'fa-clock', 'Pending'],
-                    'paid' => ['bg-blue-100 text-blue-800', 'fa-circle-check', 'Paid'],
-                    'shipped' => ['bg-purple-100 text-purple-800', 'fa-truck', 'Shipped'],
-                    'done' => ['bg-green-100 text-green-800', 'fa-circle-check', 'Done'],
+                    'processing' => ['bg-blue-100 text-blue-800', 'fa-circle-check', 'Diproses'],
+                    'shipped' => ['bg-purple-100 text-purple-800', 'fa-truck', 'Dikirim'],
+                    'completed' => ['bg-green-100 text-green-800', 'fa-circle-check', 'Selesai'],
                     'cancelled' => ['bg-red-100 text-red-800', 'fa-xmark', 'Cancelled'],
                   ][$order->status] ?? ['bg-gray-100 text-gray-800', 'fa-circle', ucfirst($order->status)];
                 @endphp

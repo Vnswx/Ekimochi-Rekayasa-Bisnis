@@ -61,7 +61,7 @@ class TestimonialSeeder extends Seeder
                 'user_id' => $purchase->user_id,
                 'product_id' => $purchase->product_id,
                 'rating' => mt_rand(4, 5),
-                'review' => $reviews[$created % count($reviews)],
+                'comment' => $reviews[$created % count($reviews)],
             ]);
 
             $created++;

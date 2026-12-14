@@ -50,7 +50,7 @@ class OrderSettingsController extends Controller
         // Statistik
         $totalOrders = Order::count();
         $pendingOrders = Order::where('status', Order::STATUS_PENDING)->count();
-        $processingOrders = Order::whereIn('status', [Order::STATUS_PAID, Order::STATUS_SHIPPED])->count();
+        $processingOrders = Order::whereIn('status', [Order::STATUS_PROCESSING, Order::STATUS_SHIPPED])->count();
         $deliveryOrders = Order::where('order_type', 'delivery')->count();
 
         return view('admin.orderSettings.index', compact(
@@ -97,7 +97,7 @@ class OrderSettingsController extends Controller
             $data['courier_id'] = $validated['courier_id'];
         }
 
-        if (! empty($validated['tracking_number']) && in_array($order->status, [Order::STATUS_PENDING, Order::STATUS_PAID])) {
+        if (! empty($validated['tracking_number']) && in_array($order->status, [Order::STATUS_PENDING, Order::STATUS_PROCESSING])) {
             $data['status'] = Order::STATUS_SHIPPED;
         }
 

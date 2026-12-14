@@ -36,9 +36,9 @@
         </div>
         <span class="inline-flex items-center px-4 py-2 rounded-full text-xs font-bold
           @if($order->status === 'pending') bg-amber-100 text-amber-800
-          @elseif($order->status === 'paid') bg-blue-100 text-blue-800
+          @elseif($order->status === 'processing') bg-blue-100 text-blue-800
           @elseif($order->status === 'shipped') bg-indigo-100 text-indigo-800
-          @elseif($order->status === 'done') bg-green-100 text-green-800
+          @elseif($order->status === 'completed') bg-green-100 text-green-800
           @else bg-red-100 text-red-800 @endif">
           <i class="fa-solid fa-circle mr-1.5"></i>{{ \App\Models\Order::statusLabel($order->status) }}
         </span>
@@ -52,9 +52,9 @@
         @php
           $steps = [
             'pending' => ['Pesanan dibuat', 'Pesanan diterima, menunggu pembayaran.'],
-            'paid' => ['Pembayaran diterima', 'Pesanan sedang disiapkan.'],
+            'processing' => ['Pembayaran diterima', 'Pesanan sedang disiapkan.'],
             'shipped' => ['Pesanan dikirim', 'Pesanan dalam perjalanan ke alamat Anda.'],
-            'done' => ['Pesanan selesai', 'Pesanan telah sampai dan selesai.'],
+            'completed' => ['Pesanan selesai', 'Pesanan telah sampai dan selesai.'],
           ];
           $reached = ($order->status === 'cancelled') ? false : true;
         @endphp

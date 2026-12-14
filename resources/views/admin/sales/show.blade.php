@@ -107,7 +107,7 @@
               @foreach($order->items as $item)
               <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition">
                 @if($item->product && $item->product->image)
-                  <img src="{{ asset('storage/' . $item->product->image) }}" 
+                  <img src="{{ $item->product->image_url }}" 
                        alt="{{ $item->product_name }}" 
                        class="w-16 h-16 rounded-lg object-cover">
                 @else
@@ -120,7 +120,7 @@
                   <p class="text-xs text-gray-500 mt-1">SKU: {{ $item->product_sku }}</p>
                   <div class="flex items-center gap-3 mt-2 text-xs">
                     <span class="text-gray-600">
-                      Rp {{ number_format($item->price, 0, ',', '.') }} × {{ $item->quantity }}
+                      Rp {{ number_format($item->price, 0, ',', '.') }} Ã— {{ $item->quantity }}
                     </span>
                   </div>
                 </div>

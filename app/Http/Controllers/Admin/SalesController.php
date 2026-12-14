@@ -64,7 +64,7 @@ class SalesController extends Controller
         })->sum('total_amount');
         
         $pendingOrders = Order::where('status', Order::STATUS_PENDING)->count();
-        $completedOrders = Order::where('status', Order::STATUS_DONE)->count();
+        $completedOrders = Order::where('status', Order::STATUS_COMPLETED)->count();
 
         return view('admin.sales.index', compact(
             'orders',

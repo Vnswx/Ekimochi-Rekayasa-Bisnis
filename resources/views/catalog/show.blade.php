@@ -21,7 +21,7 @@
       <div class="space-y-4">
         <div class="aspect-square w-full bg-gradient-to-br from-[#FBE8EE] to-white rounded-2xl overflow-hidden border border-rose-100 shadow-inner">
           @if($product->image)
-            <img src="{{ asset('storage/' . $product->image) }}" 
+            <img src="{{ $product->image_url }}" 
                  alt="{{ $product->name }}" 
                  class="w-full h-full object-cover">
           @else
@@ -74,7 +74,7 @@
             @if(!empty($activePromo))
             <p class="mt-2 inline-flex items-center text-xs font-bold text-[#D26986] bg-[#FBE8EE] px-3 py-1.5 rounded-full">
               <i class="fa-solid fa-bolt mr-1"></i>
-              Promo {{ $activePromo->name }} — diskon {{ $activePromo->discountLabel() }} sedang berlaku
+              Promo {{ $activePromo->name }} - diskon {{ $activePromo->discountLabel() }} sedang berlaku
             </p>
             @endif
 
@@ -226,90 +226,7 @@
     </div>
   </div>
 
-  <!-- Testimonials -->
-  <div class="mt-16">
-    <div class="flex items-center justify-between mb-6">
-      <h2 class="text-2xl font-extrabold text-gray-900">Ulasan Pelanggan</h2>
-      <a href="{{ route('testimonials.index') }}" class="text-xs font-semibold text-[#D26986] hover:text-[#BD5773] transition">
-        Lihat Semua <i class="fa-solid fa-arrow-right ml-1"></i>
-      </a>
-    </div>
-
-    @if($product->testimonials->count() > 0)
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-      @foreach($product->testimonials->take(6) as $testimonial)
-      <div class="bg-white rounded-2xl border border-rose-100 shadow-sm p-5">
-        <div class="flex items-center justify-between mb-3">
-          <div class="flex items-center space-x-2">
-            <div class="w-9 h-9 rounded-full bg-[#FBE8EE] text-[#D26986] flex items-center justify-center font-bold text-sm">
-              {{ strtoupper(substr($testimonial->user->name, 0, 1)) }}
-            </div>
-            <div>
-              <p class="text-sm font-bold text-gray-900">{{ $testimonial->user->name }}</p>
-              <p class="text-[10px] text-gray-400">{{ $testimonial->created_at->format('d M Y') }}</p>
-            </div>
-          </div>
-          <div class="flex text-amber-400 text-xs">
-            @for($i = 1; $i <= 5; $i++)
-              <i class="fa-solid fa-star {{ $i <= $testimonial->rating ? '' : 'text-gray-300' }}"></i>
-            @endfor
-          </div>
-        </div>
-        <p class="text-sm text-gray-600 leading-relaxed">{{ $testimonial->review }}</p>
-      </div>
-      @endforeach
-    </div>
-    @else
-    <div class="bg-white rounded-2xl border border-dashed border-rose-200 p-10 text-center">
-      <p class="text-4xl mb-2">💬</p>
-      <p class="text-sm text-gray-500">Belum ada ulasan untuk produk ini.</p>
-    </div>
-    @endif
-
-    <!-- Form Kirim Ulasan -->
-    @auth
-      @if($userHasPurchased && !$userHasReviewed)
-      <div class="mt-8 bg-white rounded-3xl border border-rose-100 shadow-sm p-6 sm:p-8">
-        <h3 class="text-lg font-bold text-gray-900 mb-4">Tulis Ulasan Anda</h3>
-        <form method="POST" action="{{ route('testimonials.store') }}" class="space-y-4">
-          @csrf
-          <input type="hidden" name="product_id" value="{{ $product->id }}">
-          <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-2">Rating</label>
-            <div class="flex space-x-1" x-data="{ rating: 0 }">
-              <template x-for="n in 5" :key="n">
-                <button type="button" @click="rating = n" class="text-2xl focus:outline-none">
-                  <i class="fa-solid fa-star" :class="n <= rating ? 'text-amber-400' : 'text-gray-300'"></i>
-                </button>
-              </template>
-              <input type="hidden" name="rating" :value="rating">
-            </div>
-            @error('rating')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-2">Ulasan</label>
-            <textarea name="review" rows="4" required class="w-full px-4 py-3 rounded-xl border border-rose-200 focus:outline-none focus:border-[#D26986] focus:ring-2 focus:ring-[#FBE8EE] text-sm" placeholder="Bagaimana rasa dan kualitasnya?"></textarea>
-            @error('review')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
-          </div>
-          <button type="submit" class="px-6 py-3 bg-[#D26986] hover:bg-[#BD5773] text-white text-sm font-bold rounded-full transition">
-            <i class="fa-solid fa-paper-plane mr-2"></i>Kirim Ulasan
-          </button>
-        </form>
-      </div>
-      @elseif($userHasPurchased && $userHasReviewed)
-      <p class="mt-6 text-xs text-gray-500">Anda sudah mengulas produk ini. Terima kasih!</p>
-      @else
-      <p class="mt-6 text-xs text-gray-500">
-        <i class="fa-solid fa-circle-info mr-1"></i>
-        Hanya pembeli produk ini yang dapat mengirim ulasan.
-      </p>
-      @endif
-    @else
-    <p class="mt-6 text-xs text-gray-500">
-      <a href="{{ route('login') }}" class="text-[#D26986] font-semibold hover:underline">Masuk</a> untuk mengirim ulasan setelah membeli produk ini.
-    </p>
-    @endauth
-  </div>
+  @include('catalog.partials.testimonials')
 
   <!-- Related Products -->
   @if($relatedProducts->count() > 0)
@@ -327,7 +244,7 @@
         <!-- Product Image -->
         <div class="aspect-square bg-gradient-to-br from-[#FBE8EE] to-white overflow-hidden">
           @if($related->image)
-            <img src="{{ asset('storage/' . $related->image) }}" 
+            <img src="{{ $related->image_url }}" 
                  alt="{{ $related->name }}" 
                  class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
           @else

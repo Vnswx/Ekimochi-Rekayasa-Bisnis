@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Order;
+use App\Models\Product;
 use App\Models\Testimonial;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -33,38 +35,37 @@ class TestimonialController extends Controller
     }
 
     /**
-     * Simpan ulasan. Hanya user yang pernah membeli produk tsb yang boleh.
+     * Simpan ulasan. Hanya pembeli yang sudah menerima produk ini yang boleh.
+     * Mendukung dua bentuk: POST /products/{product}/testimoni (binding)
+     * dan POST /testimonials dengan product_id di body.
      */
-    public function store(Request $request)
+    public function store(Request $request, ?Product $product = null)
     {
-        $validated = $request->validate([
-            'product_id' => 'required|exists:products,id',
-            'rating' => 'required|integer|between:1,5',
-            'review' => 'required|string|min:10|max:2000',
-        ]);
-
-        $user = auth()->user();
-
-        // Hanya pembeli produk ini yang boleh mengulas
-        if (! $user->hasPurchased($validated['product_id'])) {
-            return back()->with('error', 'Anda hanya dapat mengulas produk yang pernah Anda beli.');
+        if (! $product) {
+            $validated = $request->validate([
+                'product_id' => 'required|exists:products,id',
+            ]);
+            $product = Product::findOrFail($validated['product_id']);
         }
 
-        $exists = Testimonial::where('user_id', $user->id)
-            ->where('product_id', $validated['product_id'])
+        // Hanya pembeli yang punya pesanan completed berisi produk ini
+        $bought = Order::where('user_id', auth()->id())
+            ->where('status', 'completed')
+            ->whereHas('items', fn ($q) => $q->where('product_id', $product->id))
             ->exists();
 
-        if ($exists) {
-            return back()->with('error', 'Anda sudah mengulas produk ini.');
-        }
+        abort_unless($bought, 403, 'Hanya pembeli yang sudah menerima produk ini yang bisa mengulas.');
 
-        Testimonial::create([
-            'user_id' => $user->id,
-            'product_id' => $validated['product_id'],
-            'rating' => $validated['rating'],
-            'review' => $validated['review'],
+        $validated = $request->validate([
+            'rating' => 'required|integer|min:1|max:5',
+            'comment' => 'nullable|string|max:1000',
         ]);
 
-        return back()->with('success', 'Terima kasih! Ulasan Anda telah dipublikasikan.');
+        Testimonial::updateOrCreate(
+            ['user_id' => auth()->id(), 'product_id' => $product->id],
+            ['rating' => $validated['rating'], 'comment' => $validated['comment'] ?? null]
+        );
+
+        return back()->with('success', 'Ulasan berhasil disimpan. Terima kasih!');
     }
 }

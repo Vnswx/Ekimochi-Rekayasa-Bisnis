@@ -186,9 +186,9 @@
                 @php
                   $statusBadge = [
                     'pending'   => ['bg-amber-100 text-amber-800', 'fa-hourglass-half', 'Menunggu Pembayaran'],
-                    'paid'      => ['bg-blue-100 text-blue-800', 'fa-circle-check', 'Dibayar'],
+                    'processing' => ['bg-blue-100 text-blue-800', 'fa-circle-check', 'Dibayar'],
                     'shipped'   => ['bg-indigo-100 text-indigo-800', 'fa-truck', 'Dikirim'],
-                    'done'      => ['bg-emerald-100 text-emerald-800', 'fa-circle-check', 'Selesai'],
+                    'completed' => ['bg-emerald-100 text-emerald-800', 'fa-circle-check', 'Selesai'],
                     'cancelled' => ['bg-red-100 text-red-800', 'fa-ban', 'Dibatalkan'],
                   ][$order->status] ?? ['bg-gray-100 text-gray-600', 'fa-circle-question', $order->status];
                 @endphp
@@ -253,9 +253,9 @@
           @php
             $statusBadge = [
               'pending'   => ['bg-amber-100 text-amber-800', 'fa-hourglass-half', 'Menunggu Pembayaran'],
-              'paid'      => ['bg-blue-100 text-blue-800', 'fa-circle-check', 'Dibayar'],
+              'processing' => ['bg-blue-100 text-blue-800', 'fa-circle-check', 'Dibayar'],
               'shipped'   => ['bg-indigo-100 text-indigo-800', 'fa-truck', 'Dikirim'],
-              'done'      => ['bg-emerald-100 text-emerald-800', 'fa-circle-check', 'Selesai'],
+              'completed' => ['bg-emerald-100 text-emerald-800', 'fa-circle-check', 'Selesai'],
               'cancelled' => ['bg-red-100 text-red-800', 'fa-ban', 'Dibatalkan'],
             ][$order->status] ?? ['bg-gray-100 text-gray-600', 'fa-circle-question', $order->status];
           @endphp

@@ -121,11 +121,11 @@
                 <div class="flex items-center space-x-4">
                   <div class="flex-shrink-0 w-16 h-16 rounded-xl overflow-hidden bg-gradient-to-br from-[#FBE8EE] to-white border border-rose-100">
                     @if($product->image)
-                      <img src="{{ asset('storage/' . $product->image) }}" 
+                      <img src="{{ $product->image_url }}" 
                            alt="{{ $product->name }}" 
                            class="w-full h-full object-cover">
                     @else
-                      <div class="w-full h-full flex items-center justify-center text-2xl">🍡</div>
+                      <div class="w-full h-full flex items-center justify-center text-2xl">ðŸ¡</div>
                     @endif
                   </div>
                   <div class="min-w-0 flex-1">

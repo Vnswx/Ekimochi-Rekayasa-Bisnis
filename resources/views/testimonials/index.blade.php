@@ -61,8 +61,8 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-gray-700 mb-2">Ulasan Anda</label>
-          <textarea name="review" rows="4" required class="w-full px-4 py-3 rounded-xl border border-rose-200 focus:outline-none focus:border-[#D26986] focus:ring-2 focus:ring-[#FBE8EE] text-sm" placeholder="Ceritakan rasa, kemasan, dan pelayanannya..."></textarea>
-          @error('review')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
+          <textarea name="comment" rows="4" class="w-full px-4 py-3 rounded-xl border border-rose-200 focus:outline-none focus:border-[#D26986] focus:ring-2 focus:ring-[#FBE8EE] text-sm" placeholder="Ceritakan rasa, kemasan, dan pelayanannya..."></textarea>
+          @error('comment')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
         </div>
         <button type="submit" class="px-6 py-3 bg-[#D26986] hover:bg-[#BD5773] text-white text-sm font-bold rounded-full transition">
           <i class="fa-solid fa-paper-plane mr-2"></i>Kirim Ulasan
@@ -103,7 +103,7 @@
         <i class="fa-solid fa-tag mr-1"></i>{{ $testimonial->product->name }}
       </span>
     </div>
-    <p class="text-sm text-gray-600 leading-relaxed mt-3">{{ $testimonial->review }}</p>
+    <p class="text-sm text-gray-600 leading-relaxed mt-3">{{ $testimonial->comment }}</p>
   </div>
   @empty
   <div class="bg-white rounded-2xl border border-dashed border-rose-200 p-12 text-center">

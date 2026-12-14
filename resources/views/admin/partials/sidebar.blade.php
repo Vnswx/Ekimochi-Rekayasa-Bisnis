@@ -50,6 +50,11 @@
       CRM
     </a>
 
+    <a href="{{ route('admin.returns.index') }}" class="flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('admin.returns.*') ? 'bg-[#D26986] text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100' }}">
+      <i class="fa-solid fa-rotate-left w-5 mr-3 text-center"></i>
+      Retur & Tukar
+    </a>
+
     <a href="{{ route('admin.promo.index') }}" class="flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('admin.promo.*') ? 'bg-[#D26986] text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100' }}">
       <i class="fa-solid fa-percent w-5 mr-3 text-center"></i>
       Promo & Diskon
@@ -68,11 +73,6 @@
     <a href="{{ route('admin.settings.index') }}" class="flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('admin.settings.*') ? 'bg-[#D26986] text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100' }}">
       <i class="fa-solid fa-gear w-5 mr-3 text-center"></i>
       Pengaturan Website
-    </a>
-
-    <a href="{{ route('admin.returns.index') }}" class="flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('admin.returns.*') ? 'bg-[#D26986] text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100' }}">
-      <i class="fa-solid fa-rotate-left w-5 mr-3 text-center"></i>
-      Retur (RMA)
     </a>
 
     <a href="{{ route('admin.financial.index') }}" class="flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('admin.financial.*') ? 'bg-[#D26986] text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100' }}">

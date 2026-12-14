@@ -162,9 +162,9 @@
               <p class="text-xs text-gray-600">{{ $order->customer_name }}</p>
               <div class="flex items-center gap-3 mt-2 text-xs text-gray-500">
                 <span><i class="fa-solid fa-box mr-1"></i>{{ $order->items->count() }} item</span>
-                <span>•</span>
+                <span>â€¢</span>
                 <span class="font-semibold text-[#D26986]">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</span>
-                <span>•</span>
+                <span>â€¢</span>
                 <span><i class="fa-solid fa-clock mr-1"></i>{{ $order->created_at->diffForHumans() }}</span>
               </div>
             </div>
@@ -229,7 +229,7 @@
           <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition">
             <div class="flex items-center gap-3">
               <img 
-                src="{{ asset('storage/' . $product->image) }}" 
+                src="{{ $product->image_url }}" 
                 alt="{{ $product->name }}" 
                 class="w-12 h-12 rounded-lg object-cover"
               >
@@ -237,7 +237,7 @@
                 <h3 class="text-sm font-semibold text-gray-900">{{ $product->name }}</h3>
                 <div class="flex items-center gap-2 mt-1">
                   <span class="text-xs text-gray-500">{{ $product->category->name }}</span>
-                  <span class="text-xs text-gray-400">•</span>
+                  <span class="text-xs text-gray-400">â€¢</span>
                   <span class="text-xs font-semibold text-[#D26986]">Rp {{ number_format($product->price, 0, ',', '.') }}</span>
                 </div>
               </div>

@@ -93,7 +93,8 @@ class ProductCatalogController extends Controller
         // Promo aktif (untuk tampilan diskon di halaman detail)
         $activePromo = Promo::active()->orderBy('created_at', 'desc')->first();
 
-        // Ulasan produk + status pembelian user untuk form testimoni
+        // Data ulasan + status pembelian user untuk form testimoni
+        $product->loadCount('testimonials')->loadAvg('testimonials', 'rating');
         $product->load(['testimonials.user']);
         $userHasReviewed = auth()->check()
             && $product->testimonials->contains('user_id', auth()->id());
@@ -102,6 +103,10 @@ class ProductCatalogController extends Controller
             && \App\Models\Wishlist::where('user_id', auth()->id())
                 ->where('product_id', $product->id)
                 ->exists();
+        $canReview = auth()->check() && \App\Models\Order::where('user_id', auth()->id())
+            ->where('status', 'completed')
+            ->whereHas('items', fn ($q) => $q->where('product_id', $product->id))
+            ->exists();
 
         return view('catalog.show', compact(
             'product',
@@ -109,7 +114,8 @@ class ProductCatalogController extends Controller
             'activePromo',
             'userHasReviewed',
             'userHasPurchased',
-            'inWishlist'
+            'inWishlist',
+            'canReview'
         ));
     }
 }

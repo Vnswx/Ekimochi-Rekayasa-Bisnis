@@ -14,7 +14,7 @@ class Testimonial extends Model
         'user_id',
         'product_id',
         'rating',
-        'review',
+        'comment',
     ];
 
     protected $casts = [

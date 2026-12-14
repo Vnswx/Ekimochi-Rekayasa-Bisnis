@@ -64,11 +64,11 @@
           <div class="flex-shrink-0">
             <div class="w-32 h-32 rounded-xl overflow-hidden bg-gradient-to-br from-[#FBE8EE] to-white border border-rose-100">
               @if($item['product']->image)
-                <img src="{{ asset('storage/' . $item['product']->image) }}" 
+                <img src="{{ $item['product']->image_url }}" 
                      alt="{{ $item['product']->name }}" 
                      class="w-full h-full object-cover">
               @else
-                <div class="w-full h-full flex items-center justify-center text-4xl">🍡</div>
+                <div class="w-full h-full flex items-center justify-center text-4xl">ðŸ¡</div>
               @endif
             </div>
           </div>
@@ -196,12 +196,12 @@
                   @endphp
                   <div class="flex items-center space-x-2 bg-white rounded-lg p-2 border border-gray-200">
                     @if($product->image)
-                      <img src="{{ asset('storage/' . $product->image) }}" 
+                      <img src="{{ $product->image_url }}" 
                            alt="{{ $product->name }}" 
                            class="w-10 h-10 rounded object-cover flex-shrink-0">
                     @else
                       <div class="w-10 h-10 rounded bg-gray-100 flex items-center justify-center flex-shrink-0">
-                        <span class="text-lg">🍡</span>
+                        <span class="text-lg">ðŸ¡</span>
                       </div>
                     @endif
                     <div class="flex-1 min-w-0">
