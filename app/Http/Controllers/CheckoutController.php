@@ -79,6 +79,9 @@ class CheckoutController extends Controller
 
         // Get outlets for selection
         $outlets = \App\Models\Outlet::active()->get();
+
+        // Kurir aktif untuk pilihan ongkir dinamis (F3.5)
+        $couriers = \App\Models\ShippingCourier::active()->orderBy('name')->get();
         
         // Check if coming from QR scan
         $qrToken = $request->query('qr');
@@ -108,6 +111,7 @@ class CheckoutController extends Controller
             'total', 
             'user',
             'outlets',
+            'couriers',
             'selectedTable',
             'selectedOutlet',
             'promo',
@@ -134,6 +138,7 @@ class CheckoutController extends Controller
         } elseif ($request->order_type === 'take_away') {
             $rules['outlet_id'] = 'required|exists:outlets,id';
         } elseif ($request->order_type === 'delivery') {
+            $rules['courier_id'] = 'required|exists:shipping_couriers,id';
             $rules['shipping_address'] = 'required|string|max:500';
             $rules['latitude'] = 'nullable|numeric';
             $rules['longitude'] = 'nullable|numeric';
@@ -228,7 +233,8 @@ class CheckoutController extends Controller
                 $shippingCost = 0;
             } elseif ($validated['order_type'] === 'delivery') {
                 $shippingAddress = $validated['shipping_address'];
-                
+                $courier = \App\Models\ShippingCourier::active()->findOrFail($validated['courier_id']);
+
                 // Find nearest outlet and calculate shipping cost
                 if (isset($validated['latitude']) && isset($validated['longitude'])) {
                     $nearestOutlet = $this->findNearestOutlet($validated['latitude'], $validated['longitude']);
@@ -243,19 +249,13 @@ class CheckoutController extends Controller
                         throw new \Exception('Maaf, lokasi Anda terlalu jauh dari outlet kami (maksimal 15 km). Jarak: ' . number_format($deliveryDistance, 2) . ' km');
                     }
                     
-                    // Calculate shipping cost based on distance
-                    if ($deliveryDistance <= 5) {
-                        $shippingCost = 15000;
-                    } elseif ($deliveryDistance <= 10) {
-                        $shippingCost = 25000;
-                    } elseif ($deliveryDistance <= 15) {
-                        $shippingCost = 35000;
-                    }
-                    
+                    // Ongkir dinamis: biaya dasar + tarif per km × jarak
+                    $shippingCost = $courier->costFor($deliveryDistance);
                     $outletId = $nearestOutlet->id;
                 } else {
-                    // Default jika tidak ada koordinat
-                    $shippingCost = 15000;
+                    // Fallback tanpa koordinat: asumsikan jarak 5 km dari outlet aktif pertama
+                    $deliveryDistance = 5;
+                    $shippingCost = $courier->costFor($deliveryDistance);
                     $outletId = \App\Models\Outlet::active()->first()->id;
                 }
             }
@@ -270,6 +270,8 @@ class CheckoutController extends Controller
                 'order_type' => $validated['order_type'],
                 'outlet_id' => $outletId,
                 'outlet_table_id' => $outletTableId,
+                'courier_id' => $validated['order_type'] === 'delivery' ? $courier->id : null,
+                'tracking_number' => null,
                 'user_id' => Auth::id(),
                 'customer_name' => $validated['customer_name'],
                 'customer_email' => $validated['customer_email'],

@@ -24,7 +24,10 @@ class DatabaseSeeder extends Seeder
             OutletSeeder::class,
             ProductSeeder::class,
             CrmSeeder::class,
+            ShippingCourierSeeder::class,
             OrderSeeder::class,
+            TestimonialSeeder::class,
+            SettingSeeder::class,
         ]);
     }
 }

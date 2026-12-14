@@ -9,6 +9,8 @@ class TrustProxies extends Middleware
 {
     /**
      * The trusted proxies for this application.
+     * '*' karena di belakang proxy (Railway/nginx) header X-Forwarded-* dianggap aman,
+     * sehingga Laravel bisa mendeteksi skema HTTPS asli.
      *
      * @var array<int, string>|string|null
      */

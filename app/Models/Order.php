@@ -17,6 +17,8 @@ class Order extends Model
         'order_type',
         'outlet_id',
         'outlet_table_id',
+        'courier_id',
+        'tracking_number',
         'user_id',
         'customer_name',
         'customer_email',
@@ -44,9 +46,28 @@ class Order extends Model
         'received_at' => 'datetime',
     ];
 
-    public function returns(): \Illuminate\Database\Eloquent\Relations\HasMany
+    // Status resmi pesanan (selaras dengan PaymentController & tampilan):
+    // pending -> processing -> completed, plus shipped (kurir) dan cancelled.
+    public const STATUS_PENDING = 'pending';
+    public const STATUS_PROCESSING = 'processing';
+    public const STATUS_SHIPPED = 'shipped';
+    public const STATUS_COMPLETED = 'completed';
+    public const STATUS_CANCELLED = 'cancelled';
+
+    public static function orderStatusLabels(): array
     {
-        return $this->hasMany(ReturnRequest::class);
+        return [
+            self::STATUS_PENDING => 'Menunggu Pembayaran',
+            self::STATUS_PROCESSING => 'Dibayar',
+            self::STATUS_SHIPPED => 'Dikirim',
+            self::STATUS_COMPLETED => 'Selesai',
+            self::STATUS_CANCELLED => 'Dibatalkan',
+        ];
+    }
+
+    public static function statusLabel(string $status): string
+    {
+        return self::orderStatusLabels()[$status] ?? ucfirst($status);
     }
 
     public static function generateOrderNumber(): string
@@ -81,6 +102,16 @@ class Order extends Model
     public function outletTable(): BelongsTo
     {
         return $this->belongsTo(OutletTable::class);
+    }
+
+    public function courier(): BelongsTo
+    {
+        return $this->belongsTo(ShippingCourier::class);
+    }
+
+    public function returns(): HasMany
+    {
+        return $this->hasMany(ReturnRequest::class);
     }
 
     public function isPaid(): bool

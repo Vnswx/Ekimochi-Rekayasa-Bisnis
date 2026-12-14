@@ -77,6 +77,19 @@
               Promo {{ $activePromo->name }} - diskon {{ $activePromo->discountLabel() }} sedang berlaku
             </p>
             @endif
+
+            <!-- Rating -->
+            @if($product->rating_count > 0)
+            <div class="flex items-center space-x-2 mt-3">
+              <div class="flex text-amber-400">
+                @for($i = 1; $i <= 5; $i++)
+                  <i class="fa-solid fa-star {{ $i <= round($product->avg_rating) ? '' : 'text-gray-300' }}"></i>
+                @endfor
+              </div>
+              <span class="text-sm font-bold text-gray-900">{{ number_format($product->avg_rating, 1, ',', '.') }}</span>
+              <span class="text-xs text-gray-500">({{ $product->rating_count }} ulasan)</span>
+            </div>
+            @endif
           </div>
 
           <!-- Stock Status -->
@@ -184,6 +197,30 @@
             <i class="fa-solid fa-arrow-left mr-2"></i>
             Kembali ke Katalog
           </a>
+
+          <!-- Wishlist -->
+          @auth
+          @if($inWishlist)
+          <form method="POST" action="{{ route('wishlist.destroy', $product) }}">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="w-full bg-[#FBE8EE] hover:bg-rose-200 text-[#D26986] font-bold py-3 rounded-2xl transition text-sm">
+              <i class="fa-solid fa-heart mr-2"></i> Di Wishlist — Klik untuk Hapus
+            </button>
+          </form>
+          @else
+          <form method="POST" action="{{ route('wishlist.store', $product) }}">
+            @csrf
+            <button type="submit" class="w-full bg-white hover:bg-rose-50 text-[#D26986] font-bold py-3 rounded-2xl transition border-2 border-rose-200 text-sm">
+              <i class="fa-regular fa-heart mr-2"></i> Simpan ke Wishlist
+            </button>
+          </form>
+          @endif
+          @else
+          <a href="{{ route('login') }}" class="block w-full bg-white hover:bg-rose-50 text-[#D26986] font-bold py-3 rounded-2xl transition border-2 border-rose-200 text-sm text-center">
+            <i class="fa-regular fa-heart mr-2"></i> Simpan ke Wishlist
+          </a>
+          @endauth
         </div>
       </div>
     </div>

@@ -12,12 +12,14 @@ class Payment extends Model
 
     protected $fillable = [
         'order_id',
+        'payment_method',
         'transaction_id',
         'payment_type',
         'amount',
         'status',
         'snap_token',
         'redirect_url',
+        'payment_url',
         'midtrans_response',
         'va_number',
         'bank_name',
