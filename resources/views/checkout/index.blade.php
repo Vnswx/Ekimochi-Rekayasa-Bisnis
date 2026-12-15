@@ -55,7 +55,7 @@
       <!-- Form Section -->
       <div class="lg:col-span-2 space-y-6">
         
-        <!-- Order Type Selection -->
+        <!-- Metode Pembelian -->
         <div class="bg-white rounded-2xl border border-rose-100 shadow-sm p-6">
           <h2 class="text-lg font-bold text-gray-900 mb-6 pb-3 border-b border-gray-200">
             <i class="fa-solid fa-store text-[#D26986] mr-2"></i>
@@ -65,12 +65,12 @@
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <!-- Dine In -->
             <label class="relative cursor-pointer">
-              <input type="radio" name="order_type" value="dine_in" 
+              <input type="radio" name="order_type" value="dine_in"
                      x-model="orderType"
-                     {{ $selectedTable ? 'checked' : '' }}
+                     {{ $defaultOrderType === 'dine_in' ? 'checked' : '' }}
                      class="peer sr-only">
               <div class="border-2 border-gray-300 rounded-xl p-6 text-center transition peer-checked:border-[#D26986] peer-checked:bg-[#FBE8EE] hover:border-[#D26986]">
-                <i class="fa-solid fa-utensils text-4xl text-gray-400 peer-checked:text-[#D26986] mb-3"></i>
+                <i class="fa-solid fa-utensils text-4xl mb-3" :class="orderType === 'dine_in' ? 'text-[#D26986]' : 'text-gray-400'"></i>
                 <h3 class="font-bold text-gray-900 mb-1">Dine In</h3>
                 <p class="text-xs text-gray-500">Makan di tempat</p>
                 <p class="text-xs text-[#D26986] font-semibold mt-2">Gratis Ongkir</p>
@@ -79,11 +79,12 @@
 
             <!-- Take Away -->
             <label class="relative cursor-pointer">
-              <input type="radio" name="order_type" value="take_away" 
+              <input type="radio" name="order_type" value="take_away"
                      x-model="orderType"
+                     {{ $defaultOrderType === 'take_away' ? 'checked' : '' }}
                      class="peer sr-only">
               <div class="border-2 border-gray-300 rounded-xl p-6 text-center transition peer-checked:border-[#D26986] peer-checked:bg-[#FBE8EE] hover:border-[#D26986]">
-                <i class="fa-solid fa-bag-shopping text-4xl text-gray-400 peer-checked:text-[#D26986] mb-3"></i>
+                <i class="fa-solid fa-bag-shopping text-4xl mb-3" :class="orderType === 'take_away' ? 'text-[#D26986]' : 'text-gray-400'"></i>
                 <h3 class="font-bold text-gray-900 mb-1">Take Away</h3>
                 <p class="text-xs text-gray-500">Ambil sendiri</p>
                 <p class="text-xs text-[#D26986] font-semibold mt-2">Gratis Ongkir</p>
@@ -92,11 +93,12 @@
 
             <!-- Delivery -->
             <label class="relative cursor-pointer">
-              <input type="radio" name="order_type" value="delivery" 
+              <input type="radio" name="order_type" value="delivery"
                      x-model="orderType"
+                     {{ $defaultOrderType === 'delivery' ? 'checked' : '' }}
                      class="peer sr-only">
               <div class="border-2 border-gray-300 rounded-xl p-6 text-center transition peer-checked:border-[#D26986] peer-checked:bg-[#FBE8EE] hover:border-[#D26986]">
-                <i class="fa-solid fa-truck text-4xl text-gray-400 peer-checked:text-[#D26986] mb-3"></i>
+                <i class="fa-solid fa-truck text-4xl mb-3" :class="orderType === 'delivery' ? 'text-[#D26986]' : 'text-gray-400'"></i>
                 <h3 class="font-bold text-gray-900 mb-1">Delivery</h3>
                 <p class="text-xs text-gray-500">Antar ke alamat</p>
                 <p class="text-xs text-gray-600 font-semibold mt-2">Rp 15k - 35k</p>
@@ -110,65 +112,142 @@
               {{ $message }}
             </p>
           @enderror
+
+          <p class="mt-4 text-xs text-gray-500">
+            <i class="fa-solid fa-circle-info mr-1"></i>
+            Metode terpilih: <span class="font-semibold text-[#D26986]" x-text="orderTypeLabel">-</span>
+          </p>
         </div>
 
-        <!-- Dine In: QR Token (Hidden Input) -->
+        <!-- Dine In: meja dari scan QR atau pilih manual -->
         <div x-show="orderType === 'dine_in'" x-cloak>
-          @if($selectedTable)
-          <input type="hidden" name="qr_token" value="{{ $selectedTable->qr_token }}">
-          <div class="bg-green-50 border-l-4 border-green-500 p-4 rounded-lg">
-            <div class="flex items-start">
-              <i class="fa-solid fa-check-circle text-green-600 text-xl mr-3 mt-0.5"></i>
-              <div>
-                <p class="font-semibold text-green-900">Meja terdeteksi dari QR Code</p>
-                <p class="text-sm text-green-700 mt-1">
-                  <strong>{{ $selectedOutlet->name }}</strong> - Meja {{ $selectedTable->table_number }}
-                </p>
+          <div class="bg-white rounded-2xl border border-rose-100 shadow-sm p-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-6 pb-3 border-b border-gray-200">
+              <i class="fa-solid fa-utensils text-[#D26986] mr-2"></i>
+              Meja Dine In
+            </h2>
+
+            @if($selectedTable)
+              {{-- Datang dari scan QR: token meja dikirim apa adanya. --}}
+              <input type="hidden" name="qr_token" value="{{ $selectedTable->qr_token }}">
+              <div class="bg-green-50 border-l-4 border-green-500 p-4 rounded-lg">
+                <div class="flex items-start">
+                  <i class="fa-solid fa-check-circle text-green-600 text-xl mr-3 mt-0.5"></i>
+                  <div>
+                    <p class="font-semibold text-green-900">Meja terdeteksi dari QR Code</p>
+                    <p class="text-sm text-green-700 mt-1">
+                      <strong>{{ $selectedOutlet->name }}</strong> - Meja {{ $selectedTable->table_number }}
+                    </p>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-          @else
-          <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded-lg">
-            <div class="flex items-start">
-              <i class="fa-solid fa-exclamation-triangle text-yellow-600 text-xl mr-3 mt-0.5"></i>
-              <div>
-                <p class="font-semibold text-yellow-900">QR Code belum di-scan</p>
-                <p class="text-sm text-yellow-700 mt-1">
-                  Untuk Dine In, mohon scan QR code yang ada di meja Anda
-                </p>
+            @else
+              <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded-lg">
+                <div class="flex items-start">
+                  <i class="fa-solid fa-exclamation-triangle text-yellow-600 text-xl mr-3 mt-0.5"></i>
+                  <div>
+                    <p class="font-semibold text-yellow-900">QR Code belum di-scan</p>
+                    <p class="text-sm text-yellow-700 mt-1">
+                      Pindai QR code di meja Anda, atau pilih outlet dan nomor meja secara manual di bawah ini.
+                    </p>
+                  </div>
+                </div>
               </div>
-            </div>
+
+              <div class="mt-5">
+                <label for="table_id" class="block text-sm font-bold text-gray-700 mb-2">
+                  Outlet &amp; Nomor Meja <span class="text-red-500">*</span>
+                </label>
+
+                @if($tablesByOutlet->isEmpty())
+                  <p class="text-sm text-gray-600 bg-gray-50 border border-gray-200 rounded-xl p-4">
+                    <i class="fa-solid fa-circle-info mr-1"></i>
+                    Belum ada meja terdaftar. Silakan pindai QR code yang ada di meja Anda.
+                  </p>
+                @else
+                  <select id="table_id" name="table_id" x-model="tableId"
+                          :required="orderType === 'dine_in'"
+                          class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#D26986] focus:ring-2 focus:ring-[#FBE8EE] text-sm @error('table_id') border-red-500 @enderror">
+                    <option value="">-- Pilih meja --</option>
+                    @foreach($outlets as $outlet)
+                      @if($tablesByOutlet->has($outlet->id))
+                        <optgroup label="{{ $outlet->name }} ({{ $outlet->city }})">
+                          @foreach($tablesByOutlet[$outlet->id] as $tableOption)
+                            <option value="{{ $tableOption->id }}" {{ (string) old('table_id') === (string) $tableOption->id ? 'selected' : '' }}>
+                              Meja {{ $tableOption->table_number }}
+                            </option>
+                          @endforeach
+                        </optgroup>
+                      @endif
+                    @endforeach
+                  </select>
+                  <p class="mt-1 text-xs text-gray-500">
+                    <i class="fa-solid fa-info-circle mr-1"></i>
+                    Nomor meja tertera di meja Anda; pesanan akan diantar ke meja tersebut.
+                  </p>
+                @endif
+
+                @error('table_id')
+                  <p class="mt-2 text-xs text-red-600 flex items-center">
+                    <i class="fa-solid fa-circle-exclamation mr-1"></i>
+                    {{ $message }}
+                  </p>
+                @enderror
+              </div>
+            @endif
+
+            @error('qr_token')
+              <p class="mt-2 text-xs text-red-600 flex items-center">
+                <i class="fa-solid fa-circle-exclamation mr-1"></i>
+                {{ $message }}
+              </p>
+            @enderror
           </div>
-          @endif
         </div>
 
-        <!-- Take Away: Outlet Selection -->
+        <!-- Take Away: outlet tempat pengambilan -->
         <div x-show="orderType === 'take_away'" x-cloak>
           <div class="bg-white rounded-2xl border border-rose-100 shadow-sm p-6">
             <h2 class="text-lg font-bold text-gray-900 mb-6 pb-3 border-b border-gray-200">
               <i class="fa-solid fa-location-dot text-[#D26986] mr-2"></i>
-              Pilih Outlet
+              Outlet Pengambilan
             </h2>
 
-            <div class="grid grid-cols-1 gap-4">
-              @foreach($outlets as $outlet)
-              <label class="relative cursor-pointer">
-                <input type="radio" name="outlet_id" value="{{ $outlet->id }}" 
-                       class="peer sr-only"
-                       required>
-                <div class="border-2 border-gray-300 rounded-xl p-4 transition peer-checked:border-[#D26986] peer-checked:bg-[#FBE8EE] hover:border-[#D26986]">
-                  <div class="flex items-start">
-                    <i class="fa-solid fa-store text-2xl text-[#D26986] mr-4 mt-1"></i>
-                    <div class="flex-1">
-                      <h3 class="font-bold text-gray-900">{{ $outlet->name }}</h3>
-                      <p class="text-sm text-gray-600 mt-1">{{ $outlet->address }}</p>
-                      <p class="text-sm text-gray-500 mt-1">{{ $outlet->city }} â€¢ {{ $outlet->phone }}</p>
+            @if($outlets->isEmpty())
+              <p class="text-sm text-gray-600 bg-gray-50 border border-gray-200 rounded-xl p-4">
+                <i class="fa-solid fa-circle-info mr-1"></i>
+                Belum ada outlet aktif. Silakan pilih metode lain atau hubungi kami.
+              </p>
+            @else
+              <div class="grid grid-cols-1 gap-4">
+                @foreach($outlets as $outlet)
+                <label class="relative cursor-pointer">
+                  {{-- `required` hanya saat blok ini tampil: input required di dalam
+                       wadah x-show (display:none) membuat browser menolak submit
+                       tanpa pesan ("An invalid form control ... is not focusable"). --}}
+                  <input type="radio" name="outlet_id" value="{{ $outlet->id }}"
+                         class="peer sr-only"
+                         :required="orderType === 'take_away'"
+                         {{ (string) old('outlet_id') === (string) $outlet->id ? 'checked' : '' }}>
+                  <div class="border-2 border-gray-300 rounded-xl p-4 transition peer-checked:border-[#D26986] peer-checked:bg-[#FBE8EE] hover:border-[#D26986]">
+                    <div class="flex items-start">
+                      <i class="fa-solid fa-store text-2xl text-[#D26986] mr-4 mt-1"></i>
+                      <div class="flex-1">
+                        <h3 class="font-bold text-gray-900">{{ $outlet->name }}</h3>
+                        <p class="text-sm text-gray-600 mt-1">{{ $outlet->address }}</p>
+                        <p class="text-sm text-gray-500 mt-1">{{ $outlet->city }} &bull; {{ $outlet->phone }}</p>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </label>
-              @endforeach
-            </div>
+                </label>
+                @endforeach
+              </div>
+
+              <p class="mt-3 text-xs text-gray-500">
+                <i class="fa-solid fa-clock mr-1"></i>
+                Pesanan disiapkan sekitar 20 menit setelah pembayaran diterima.
+              </p>
+            @endif
 
             @error('outlet_id')
               <p class="mt-3 text-xs text-red-600 flex items-center">
@@ -229,7 +308,8 @@
                 @foreach($couriers as $courier)
                 <label class="relative cursor-pointer block mb-3">
                   <input type="radio" name="courier_id" value="{{ $courier->id }}"
-                         class="peer sr-only" required
+                         class="peer sr-only"
+                         :required="orderType === 'delivery'"
                          {{ old('courier_id') == $courier->id ? 'checked' : '' }}>
                   <div class="border-2 border-gray-300 rounded-xl p-4 transition peer-checked:border-[#D26986] peer-checked:bg-[#FBE8EE] hover:border-[#D26986]">
                     <div class="flex items-center justify-between">
@@ -253,6 +333,8 @@
                   </p>
                 @enderror
               </div>
+            </div>
+          </div>
         </div>
 
         <!-- Customer Information -->
@@ -409,6 +491,11 @@
               <span class="font-semibold text-gray-900">Rp {{ number_format($subtotal, 0, ',', '.') }}</span>
             </div>
 
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-gray-600">Metode Pesanan</span>
+              <span class="font-semibold text-[#D26986]" x-text="orderTypeLabel">-</span>
+            </div>
+
             @if(!empty($promoApplied) && $discount > 0)
             <div class="flex items-center justify-between text-sm">
               <span class="text-gray-600">Diskon Promo <span class="text-[#D26986] font-semibold">({{ $promo->name }})</span></span>
@@ -468,7 +555,18 @@
 <script>
 function checkoutData() {
   return {
-    orderType: '{{ $selectedTable ? "dine_in" : (old("order_type") ?? "delivery") }}'
+    // Metode awal: old input > ?type= > hasil scan QR > delivery.
+    orderType: @json($defaultOrderType),
+    // Nilai select meja dine in dipertahankan saat validasi gagal.
+    tableId: @json((string) old('table_id', '')),
+
+    get orderTypeLabel() {
+      return {
+        dine_in: 'Dine In - makan di tempat',
+        take_away: 'Take Away - ambil di outlet',
+        delivery: 'Delivery - antar ke alamat',
+      }[this.orderType] ?? 'Belum dipilih';
+    },
   }
 }
 </script>

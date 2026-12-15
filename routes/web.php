@@ -70,7 +70,10 @@ Route::view('/kebijakan-privasi', 'legal.privacy')->name('privacy');
 Route::view('/about', 'about')->name('about');
 
 // Halaman statis legal & kontak
-Route::view('/kontak', 'contact')->name('contact');
+Route::get('/kontak', function () {
+    $outlets = \App\Models\Outlet::active()->take(3)->get();
+    return view('contact', compact('outlets'));
+})->name('contact');
 
 // Outlets Page
 Route::get('/outlets', function() {
@@ -163,6 +166,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/payment/{order}', [App\Http\Controllers\PaymentController::class, 'create'])->name('payment.create');
     Route::get('/payment/{payment}/show', [App\Http\Controllers\PaymentController::class, 'show'])->name('payment.show');
     Route::get('/payment/{payment}/status', [App\Http\Controllers\PaymentController::class, 'checkStatus'])->name('payment.status');
+    Route::post('/payment/{payment}/method', [App\Http\Controllers\PaymentController::class, 'chooseMethod'])->name('payment.method');
 
     // Admin routes
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {

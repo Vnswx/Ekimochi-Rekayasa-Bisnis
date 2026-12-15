@@ -4,10 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Outlet;
+use App\Models\OutletTable;
 use App\Models\Product;
+use App\Models\ShippingCourier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class CheckoutController extends Controller
 {
@@ -77,11 +82,17 @@ class CheckoutController extends Controller
                 . number_format($promo->min_purchase, 0, ',', '.');
         }
 
-        // Get outlets for selection
-        $outlets = \App\Models\Outlet::active()->get();
+        // Outlet untuk take away
+        $outlets = Outlet::active()->orderBy('name')->get();
+
+        // Meja aktif per outlet untuk dine in tanpa scan QR
+        $tablesByOutlet = OutletTable::active()
+            ->orderBy('table_number')
+            ->get()
+            ->groupBy('outlet_id');
 
         // Kurir aktif untuk pilihan ongkir dinamis (F3.5)
-        $couriers = \App\Models\ShippingCourier::active()->orderBy('name')->get();
+        $couriers = ShippingCourier::active()->orderBy('name')->get();
         
         // Check if coming from QR scan
         $qrToken = $request->query('qr');
@@ -89,14 +100,24 @@ class CheckoutController extends Controller
         $selectedOutlet = null;
         
         if ($qrToken) {
-            $selectedTable = \App\Models\OutletTable::where('qr_token', $qrToken)
-                ->where('is_active', true)
+            $selectedTable = OutletTable::active()
+                ->where('qr_token', $qrToken)
                 ->with('outlet')
                 ->first();
-                
+
             if ($selectedTable) {
                 $selectedOutlet = $selectedTable->outlet;
             }
+        }
+
+        // Metode awal yang dicentang: old input > ?type= > hasil scan QR > delivery
+        $defaultOrderType = (string) old(
+            'order_type',
+            (string) $request->query('type', $selectedTable ? 'dine_in' : 'delivery')
+        );
+
+        if (! in_array($defaultOrderType, ['dine_in', 'take_away', 'delivery'], true)) {
+            $defaultOrderType = 'delivery';
         }
 
         $shippingCost = 0; // Default untuk dine_in dan take_away
@@ -111,9 +132,11 @@ class CheckoutController extends Controller
             'total', 
             'user',
             'outlets',
+            'tablesByOutlet',
             'couriers',
             'selectedTable',
             'selectedOutlet',
+            'defaultOrderType',
             'promo',
             'promoApplied',
             'discount',
@@ -123,28 +146,36 @@ class CheckoutController extends Controller
 
     public function store(Request $request)
     {
-        // Base validation
+        // Validasi dasar + aturan per metode pembelian
         $rules = [
             'order_type' => 'required|in:dine_in,take_away,delivery',
             'customer_name' => 'required|string|max:255',
             'customer_email' => 'required|email|max:255',
             'customer_phone' => 'required|string|max:20',
             'notes' => 'nullable|string|max:1000',
+            // Dine in: meja datang dari hasil scan QR (qr_token) atau dipilih
+            // manual di halaman checkout (table_id). Salah satu wajib ada.
+            'qr_token' => 'nullable|string|max:64',
+            'table_id' => 'nullable|integer',
         ];
 
         // Conditional validation based on order_type
-        if ($request->order_type === 'dine_in') {
-            $rules['qr_token'] = 'required|exists:outlet_tables,qr_token';
-        } elseif ($request->order_type === 'take_away') {
-            $rules['outlet_id'] = 'required|exists:outlets,id';
+        if ($request->order_type === 'take_away') {
+            $rules['outlet_id'] = ['required', Rule::exists('outlets', 'id')->where('is_active', true)];
         } elseif ($request->order_type === 'delivery') {
-            $rules['courier_id'] = 'required|exists:shipping_couriers,id';
+            $rules['courier_id'] = ['required', Rule::exists('shipping_couriers', 'id')->where('is_active', true)];
             $rules['shipping_address'] = 'required|string|max:500';
             $rules['latitude'] = 'nullable|numeric';
             $rules['longitude'] = 'nullable|numeric';
         }
 
         $validated = $request->validate($rules);
+
+        // Meja dine in ditentukan sebelum transaksi dibuka supaya galatnya
+        // tampil sebagai pesan validasi, bukan flash "Gagal membuat order".
+        $dineInTable = $validated['order_type'] === 'dine_in'
+            ? $this->resolveDineInTable($validated)
+            : null;
 
         $cart = session('cart', []);
         $customPackages = session('cart_custom_packages', []);
@@ -217,23 +248,22 @@ class CheckoutController extends Controller
             // Determine outlet, shipping cost, and delivery distance
             $outletId = null;
             $outletTableId = null;
+            $courier = null;
             $shippingCost = 0;
             $deliveryDistance = null;
             $shippingAddress = null;
 
             if ($validated['order_type'] === 'dine_in') {
-                $table = \App\Models\OutletTable::where('qr_token', $validated['qr_token'])
-                    ->where('is_active', true)
-                    ->firstOrFail();
-                $outletId = $table->outlet_id;
-                $outletTableId = $table->id;
+                // $dineInTable sudah divalidasi sebelum transaksi dibuka.
+                $outletId = $dineInTable->outlet_id;
+                $outletTableId = $dineInTable->id;
                 $shippingCost = 0;
             } elseif ($validated['order_type'] === 'take_away') {
                 $outletId = $validated['outlet_id'];
                 $shippingCost = 0;
             } elseif ($validated['order_type'] === 'delivery') {
                 $shippingAddress = $validated['shipping_address'];
-                $courier = \App\Models\ShippingCourier::active()->findOrFail($validated['courier_id']);
+                $courier = ShippingCourier::findOrFail($validated['courier_id']);
 
                 // Find nearest outlet and calculate shipping cost
                 if (isset($validated['latitude']) && isset($validated['longitude'])) {
@@ -254,9 +284,15 @@ class CheckoutController extends Controller
                     $outletId = $nearestOutlet->id;
                 } else {
                     // Fallback tanpa koordinat: asumsikan jarak 5 km dari outlet aktif pertama
+                    $fallbackOutlet = Outlet::active()->first();
+
+                    if (!$fallbackOutlet) {
+                        throw new \Exception('Belum ada outlet aktif untuk memproses pengiriman.');
+                    }
+
                     $deliveryDistance = 5;
                     $shippingCost = $courier->costFor($deliveryDistance);
-                    $outletId = \App\Models\Outlet::active()->first()->id;
+                    $outletId = $fallbackOutlet->id;
                 }
             }
 
@@ -270,7 +306,7 @@ class CheckoutController extends Controller
                 'order_type' => $validated['order_type'],
                 'outlet_id' => $outletId,
                 'outlet_table_id' => $outletTableId,
-                'courier_id' => $validated['order_type'] === 'delivery' ? $courier->id : null,
+                'courier_id' => $courier?->id,
                 'tracking_number' => null,
                 'user_id' => Auth::id(),
                 'customer_name' => $validated['customer_name'],
@@ -333,11 +369,49 @@ class CheckoutController extends Controller
     }
 
     /**
+     * Tentukan meja dine in dari hasil scan QR (qr_token) atau pilihan manual
+     * pelanggan (table_id). Salah satu wajib ada dan mejanya harus aktif.
+     */
+    private function resolveDineInTable(array $validated): OutletTable
+    {
+        $token = $validated['qr_token'] ?? null;
+        $tableId = $validated['table_id'] ?? null;
+
+        if ($token) {
+            $table = OutletTable::active()->where('qr_token', $token)->first();
+
+            if (!$table) {
+                throw ValidationException::withMessages([
+                    'qr_token' => 'QR code meja tidak valid atau sudah tidak aktif. Silakan pilih meja secara manual.',
+                ]);
+            }
+
+            return $table;
+        }
+
+        if (!$tableId) {
+            throw ValidationException::withMessages([
+                'table_id' => 'Pilih outlet dan nomor meja, atau scan QR code yang ada di meja Anda.',
+            ]);
+        }
+
+        $table = OutletTable::active()->find($tableId);
+
+        if (!$table) {
+            throw ValidationException::withMessages([
+                'table_id' => 'Meja yang dipilih tidak tersedia. Silakan pilih meja lain.',
+            ]);
+        }
+
+        return $table;
+    }
+
+    /**
      * Find nearest outlet based on coordinates
      */
     private function findNearestOutlet($lat, $lon)
     {
-        $outlets = \App\Models\Outlet::active()->get();
+        $outlets = Outlet::active()->get();
         $nearestOutlet = null;
         $minDistance = PHP_FLOAT_MAX;
 
