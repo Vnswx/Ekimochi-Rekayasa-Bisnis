@@ -74,11 +74,18 @@
           </span>
         </a>
         
+        <!-- Wishlist Button (selalu tampil; tamu diarahkan ke login) -->
         @auth
-        <!-- Wishlist Button -->
         <a href="{{ route('wishlist.index') }}" title="Wishlist" class="relative p-2 text-gray-600 hover:text-[#D26986] transition rounded-full hover:bg-rose-50 {{ request()->routeIs('wishlist.*') ? 'text-[#D26986] bg-rose-50' : '' }}">
           <i class="fa-regular fa-heart text-lg"></i>
         </a>
+        @else
+        <a href="{{ route('login') }}" title="Wishlist" class="relative p-2 text-gray-600 hover:text-[#D26986] transition rounded-full hover:bg-rose-50">
+          <i class="fa-regular fa-heart text-lg"></i>
+        </a>
+        @endauth
+
+        @auth
         <!-- Notification Bell -->
         <a href="{{ route('notification.index') }}" title="Notifikasi"
            class="relative p-2 text-gray-600 hover:text-[#D26986] transition rounded-full hover:bg-rose-50 {{ request()->routeIs('notification.*') ? 'text-[#D26986] bg-rose-50' : '' }}">
@@ -163,6 +170,7 @@
       @auth
       <a href="{{ route('profile.show') }}" class="block text-gray-700 font-medium hover:text-[#D26986]">Profil Saya</a>
       <a href="{{ route('notification.index') }}" class="block text-gray-700 font-medium hover:text-[#D26986]">Preferensi Notifikasi</a>
+      <a href="{{ route('wishlist.index') }}" class="block text-gray-700 font-medium hover:text-[#D26986]"><i class="fa-regular fa-heart mr-2"></i>Wishlist</a>
       @endauth
       @guest
       <a href="{{ route('login') }}" class="block w-full bg-[#D26986] text-white py-2 rounded-full font-semibold mt-2 text-center">Login / Register</a>

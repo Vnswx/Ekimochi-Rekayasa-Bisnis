@@ -96,11 +96,18 @@
           </span>
         </a>
         
+        <!-- Wishlist Button (selalu tampil; tamu diarahkan ke login) -->
         @auth
-        <!-- Wishlist Button -->
         <a href="{{ route('wishlist.index') }}" title="Wishlist" class="relative p-2 text-gray-600 hover:text-[#D26986] transition rounded-full hover:bg-rose-50 {{ request()->routeIs('wishlist.*') ? 'text-[#D26986] bg-rose-50' : '' }}">
           <i class="fa-regular fa-heart text-lg"></i>
         </a>
+        @else
+        <a href="{{ route('login') }}" title="Wishlist" class="relative p-2 text-gray-600 hover:text-[#D26986] transition rounded-full hover:bg-rose-50">
+          <i class="fa-regular fa-heart text-lg"></i>
+        </a>
+        @endauth
+
+        @auth
         <!-- Profile Dropdown (Authenticated) -->
         <div class="relative" x-data="{ open: false }">
           <button @click="open = !open" class="flex items-center space-x-2 bg-[#D26986] hover:bg-[#BD5773] text-white px-4 py-2.5 rounded-full font-semibold text-sm shadow-md transition">
@@ -169,6 +176,9 @@
       <a href="#outlet" class="block text-gray-700 font-medium hover:text-[#D26986]">Outlet</a>
       <a href="{{ route('blog') }}" class="block text-gray-700 font-medium hover:text-[#D26986]">Blog</a>
       <a href="{{ route('faq') }}" class="block text-gray-700 font-medium hover:text-[#D26986]">FAQ</a>
+      @auth
+      <a href="{{ route('wishlist.index') }}" class="block text-gray-700 font-medium hover:text-[#D26986]"><i class="fa-regular fa-heart mr-2"></i>Wishlist</a>
+      @endauth
       <button onclick="openLoginModal()" class="w-full bg-[#D26986] text-white py-2 rounded-full font-semibold mt-2">Login / Register</button>
     </div>
   </header>
