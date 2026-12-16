@@ -41,6 +41,11 @@ chown -R www-data:www-data storage/app/public
 
 # --- database ---------------------------------------------------------------
 # MySQL on Railway is often still booting when the app container starts.
+# Diagnostic: tampilkan konfigurasi DB yang TERLIHAT oleh container (nilai
+# password tidak pernah dicetak). Dipakai untuk memastikan variabel Railway
+# (DB_HOST dll / referensi ${{MYSQL...}}) benar-benar sampai ke aplikasi.
+echo "[diag] DB_HOST=${DB_HOST:-UNSET} DB_PORT=${DB_PORT:-UNSET} DB_DATABASE=${DB_DATABASE:-UNSET} DB_USERNAME=${DB_USERNAME:-UNSET} DB_PASSWORD=$([ -n "$DB_PASSWORD" ] && echo SET || echo UNSET)"
+echo "[diag] APP_KEY=$([ -n "$APP_KEY" ] && echo SET || echo UNSET) SESSION_DRIVER=${SESSION_DRIVER:-default-database} APP_URL=${APP_URL:-UNSET}"
 attempt=0
 until php artisan migrate --force --no-interaction; do
     attempt=$((attempt + 1))
