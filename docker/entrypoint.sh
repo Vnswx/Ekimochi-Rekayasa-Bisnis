@@ -35,6 +35,8 @@ php artisan storage:link >/dev/null 2>&1 || true
 mkdir -p storage/app/public/products
 cp -n public/images/homepage/*.png storage/app/public/products/ 2>/dev/null || true
 cp -n public/images/homepage/*.jpg storage/app/public/products/ 2>/dev/null || true
+cp -n public/images/products/*.png storage/app/public/products/ 2>/dev/null || true
+cp -n public/images/products/*.jpg storage/app/public/products/ 2>/dev/null || true
 chown -R www-data:www-data storage/app/public
 
 # --- database ---------------------------------------------------------------

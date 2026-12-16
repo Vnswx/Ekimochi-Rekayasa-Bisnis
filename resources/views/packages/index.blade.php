@@ -69,7 +69,7 @@
         <!-- Package Image -->
         <div class="aspect-square bg-gradient-to-br from-[#FBE8EE] to-white overflow-hidden relative">
           @if($package->image)
-            <img src="{{ asset('storage/' . $package->image) }}" 
+            <img src="{{ $package->image_url }}" 
                  alt="{{ $package->name }}" 
                  class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
           @else

@@ -89,12 +89,18 @@
           <i class="fa-solid fa-magnifying-glass text-lg"></i>
         </button>
         <!-- Cart Button with Badge -->
-        <button onclick="toggleCartDrawer()" class="relative p-2 text-gray-600 hover:text-[#D26986] transition rounded-full hover:bg-rose-50">
+        <a href="{{ route('cart.index') }}" class="relative p-2 text-gray-600 hover:text-[#D26986] transition rounded-full hover:bg-rose-50">
           <i class="fa-solid fa-cart-shopping text-lg"></i>
-          <span id="cart-badge" class="absolute top-0 right-0 bg-[#D26986] text-white text-xs w-5 h-5 flex items-center justify-center rounded-full font-bold">0</span>
-        </button>
+          <span id="cart-badge" class="absolute top-0 right-0 bg-[#D26986] text-white text-xs w-5 h-5 flex items-center justify-center rounded-full font-bold">
+            {{ array_sum(session('cart', [])) }}
+          </span>
+        </a>
         
         @auth
+        <!-- Wishlist Button -->
+        <a href="{{ route('wishlist.index') }}" title="Wishlist" class="relative p-2 text-gray-600 hover:text-[#D26986] transition rounded-full hover:bg-rose-50 {{ request()->routeIs('wishlist.*') ? 'text-[#D26986] bg-rose-50' : '' }}">
+          <i class="fa-regular fa-heart text-lg"></i>
+        </a>
         <!-- Profile Dropdown (Authenticated) -->
         <div class="relative" x-data="{ open: false }">
           <button @click="open = !open" class="flex items-center space-x-2 bg-[#D26986] hover:bg-[#BD5773] text-white px-4 py-2.5 rounded-full font-semibold text-sm shadow-md transition">
@@ -156,13 +162,13 @@
     <!-- Mobile Menu Dropdown -->
     <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-rose-100 px-6 py-4 space-y-3 shadow-lg">
       <a href="#beranda" class="block text-gray-700 font-medium hover:text-[#D26986]">Beranda</a>
-      <a href="katalog.html" class="block text-gray-700 font-medium hover:text-[#D26986]">Katalog</a>
+      <a href="{{ route('catalog.index') }}" class="block text-gray-700 font-medium hover:text-[#D26986]">Katalog</a>
       <a href="#varian" class="block text-gray-700 font-medium hover:text-[#D26986]">Varian Rasa</a>
       <a href="{{ route('packages.index') }}" class="block text-gray-700 font-medium hover:text-[#D26986]">Paket Box</a>
       <a href="#tentang" class="block text-gray-700 font-medium hover:text-[#D26986]">Tentang Kami</a>
       <a href="#outlet" class="block text-gray-700 font-medium hover:text-[#D26986]">Outlet</a>
       <a href="{{ route('blog') }}" class="block text-gray-700 font-medium hover:text-[#D26986]">Blog</a>
-      <a href="#faq" class="block text-gray-700 font-medium hover:text-[#D26986]">FAQ</a>
+      <a href="{{ route('faq') }}" class="block text-gray-700 font-medium hover:text-[#D26986]">FAQ</a>
       <button onclick="openLoginModal()" class="w-full bg-[#D26986] text-white py-2 rounded-full font-semibold mt-2">Login / Register</button>
     </div>
   </header>
@@ -282,10 +288,35 @@
           <div>
             <span class="text-[10px] text-gray-400 block uppercase font-bold">Harga Satuan</span>
             <span class="text-lg font-extrabold text-[#D26986]">Rp {{ number_format($product->price, 0, ',', '.') }}</span>
+            @if($product->stock > 0)
+            <span class="block text-[9px] text-gray-500 mt-0.5">Stok: {{ $product->stock }}</span>
+            @endif
           </div>
-          <button onclick="addToCart('{{ $product->name }}', {{ $product->price }}, '{{ $product->image_url }}')" class="w-10 h-10 rounded-full bg-[#D26986] hover:bg-[#BD5773] text-white flex items-center justify-center shadow-md transition transform active:scale-95">
-            <i class="fa-solid fa-plus"></i>
+          @if($product->stock > 0)
+          <form method="POST" action="{{ route('cart.add', $product) }}" style="display: inline;">
+            @csrf
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" class="w-10 h-10 rounded-full bg-[#D26986] hover:bg-[#BD5773] text-white flex items-center justify-center shadow-md transition transform active:scale-95">
+              <i class="fa-solid fa-plus"></i>
+            </button>
+          </form>
+          @else
+          <button disabled class="w-10 h-10 rounded-full bg-gray-300 text-gray-500 flex items-center justify-center cursor-not-allowed">
+            <i class="fa-solid fa-ban"></i>
           </button>
+          @endif
+          @auth
+          <form method="POST" action="{{ route('wishlist.store', $product) }}" style="display: inline;">
+            @csrf
+            <button type="submit" title="Simpan ke wishlist" class="w-10 h-10 rounded-full bg-white border border-rose-200 text-[#D26986] hover:bg-rose-50 flex items-center justify-center transition">
+              <i class="fa-regular fa-heart text-xs"></i>
+            </button>
+          </form>
+          @else
+          <a href="{{ route('login') }}" title="Simpan ke wishlist" class="w-10 h-10 rounded-full bg-white border border-rose-200 text-[#D26986] hover:bg-rose-50 flex items-center justify-center transition">
+            <i class="fa-regular fa-heart text-xs"></i>
+          </a>
+          @endauth
         </div>
       </div>
       @endforeach
@@ -318,7 +349,7 @@
           @endif
           <div>
             <a href="{{ route('packages.show', $box) }}" class="block cursor-pointer">
-              <img src="{{ asset('storage/' . $box->image) }}" alt="{{ $box->name }}" class="w-full h-48 object-cover rounded-2xl mb-6 transform group-hover:scale-105 transition duration-500">
+              <img src="{{ $box->image_url }}" alt="{{ $box->name }}" class="w-full h-48 object-cover rounded-2xl mb-6 transform group-hover:scale-105 transition duration-500">
               <h3 class="text-xl font-extrabold text-gray-900 group-hover:text-[#D26986] transition">{{ $box->name }}</h3>
               <p class="text-xs text-gray-500 mt-1">{{ Str::limit($box->description, 90) }}</p>
             </a>
@@ -347,9 +378,19 @@
               <a href="{{ route('packages.show', $box) }}" class="w-full bg-white border-2 border-[#D26986] hover:bg-rose-50 text-[#D26986] font-bold py-3 rounded-full transition text-sm text-center">
                 <i class="fa-solid fa-eye mr-1"></i> Detail
               </a>
-              <button onclick="addToCart('{{ $box->name }}', {{ $box->price }}, '{{ asset('storage/' . $box->image) }}')" class="w-full bg-[#D26986] hover:bg-[#BD5773] text-white font-bold py-3 rounded-full shadow-md transition text-sm">
-                <i class="fa-solid fa-plus mr-1"></i> Keranjang
+              @if($box->stock > 0)
+              <form method="POST" action="{{ route('packages.addToCart', $box) }}">
+                @csrf
+                <input type="hidden" name="quantity" value="1">
+                <button type="submit" class="w-full bg-[#D26986] hover:bg-[#BD5773] text-white font-bold py-3 rounded-full shadow-md transition text-sm">
+                  <i class="fa-solid fa-plus mr-1"></i> Keranjang
+                </button>
+              </form>
+              @else
+              <button disabled class="w-full bg-gray-300 text-gray-500 font-bold py-3 rounded-full text-sm cursor-not-allowed">
+                <i class="fa-solid fa-ban mr-1"></i> Stok Habis
               </button>
+              @endif
             </div>
           </div>
         </div>
@@ -507,8 +548,8 @@
         <div>
           <h4 class="font-bold text-gray-900 text-sm mb-4">Layanan Utama</h4>
           <ul class="space-y-2 text-xs text-gray-600">
-            <li><a href="#varian" class="hover:text-[#D26986]">Pilihan Rasa Mochi</a></li>
-            <li><a href="#paket" class="hover:text-[#D26986]">Paket Kotak Gift Box</a></li>
+            <li><a href="{{ route('catalog.index') }}" class="hover:text-[#D26986]">Pilihan Rasa Mochi</a></li>
+            <li><a href="{{ route('packages.index') }}" class="hover:text-[#D26986]">Paket Kotak Gift Box</a></li>
             <li><a href="{{ route('blog') }}" class="hover:text-[#D26986]">Voucher Diskon Spesial</a></li>
             <li><a href="{{ route('contact') }}" class="hover:text-[#D26986]">Katering Acara & Pesta</a></li>
             <li><a href="{{ route('testimonials.index') }}" class="hover:text-[#D26986]">Testimoni Pelanggan</a></li>
@@ -545,43 +586,11 @@
           <a href="{{ route('terms') }}" class="hover:text-[#D26986]">Syarat & Ketentuan</a>
           <a href="{{ route('blog') }}" class="hover:text-[#D26986]">Blog</a>
           <a href="{{ route('contact') }}" class="hover:text-[#D26986]">Kontak</a>
-          <a href="#faq" class="hover:text-[#D26986]">FAQ</a>
+          <a href="{{ route('faq') }}" class="hover:text-[#D26986]">FAQ</a>
         </div>
       </div>
     </div>
   </footer>
-
-  <!-- Shopping Cart Drawer / Modal -->
-  <div id="cart-drawer" class="fixed inset-0 z-50 overflow-hidden hidden">
-    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity" onclick="toggleCartDrawer()"></div>
-    <div class="absolute inset-y-0 right-0 max-w-full flex pl-10">
-      <div class="w-screen max-w-md bg-white shadow-2xl flex flex-col justify-between p-6">
-        <!-- Cart Header -->
-        <div>
-          <div class="flex items-center justify-between pb-4 border-b border-rose-100">
-            <h3 class="text-lg font-bold text-gray-900"><i class="fa-solid fa-cart-shopping text-[#D26986] mr-2"></i> Keranjang Belanja</h3>
-            <button onclick="toggleCartDrawer()" class="p-2 text-gray-400 hover:text-gray-600 rounded-full"><i class="fa-solid fa-xmark text-lg"></i></button>
-          </div>
-          <!-- Cart Items Container -->
-          <div id="cart-items-container" class="mt-6 space-y-4 max-h-[50vh] overflow-y-auto pr-2">
-            <!-- Dynamic Cart Items -->
-            <div class="text-center text-gray-400 py-12 text-xs">Keranjang belanja masih kosong</div>
-          </div>
-        </div>
-
-        <!-- Cart Footer -->
-        <div class="border-t border-rose-100 pt-4 space-y-4">
-          <div class="flex justify-between items-center text-sm font-bold text-gray-800">
-            <span>Total Pembayaran:</span>
-            <span id="cart-total-price" class="text-lg text-[#D26986]">Rp 0</span>
-          </div>
-          <button onclick="checkout()" class="w-full bg-[#D26986] hover:bg-[#BD5773] text-white font-bold py-3 rounded-full shadow-lg transition text-sm">
-            Checkout Sekarang (WhatsApp)
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <!-- Search Modal -->
   <div id="search-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-start justify-center pt-20 px-4 hidden">
@@ -639,17 +648,9 @@
 
   <!-- JavaScript Application Logic -->
   <script>
-    let cart = [];
-
     function toggleMobileMenu() {
       const menu = document.getElementById('mobile-menu');
       menu.classList.toggle('hidden');
-    }
-
-    function toggleCartDrawer() {
-      const drawer = document.getElementById('cart-drawer');
-      drawer.classList.toggle('hidden');
-      renderCart();
     }
 
     function openSearchModal() {
@@ -676,84 +677,6 @@
       setTimeout(() => {
         toast.classList.add('translate-y-20', 'opacity-0');
       }, 3000);
-    }
-
-    function addToCart(name, price, image) {
-      const existingItem = cart.find(item => item.name === name);
-      if (existingItem) {
-        existingItem.qty += 1;
-      } else {
-        cart.push({ name, price, image, qty: 1 });
-      }
-      updateCartBadge();
-      showNotification(`${name} berhasil ditambahkan!`);
-    }
-
-    function updateCartBadge() {
-      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
-      document.getElementById('cart-badge').innerText = totalQty;
-    }
-
-    function updateQty(index, delta) {
-      cart[index].qty += delta;
-      if (cart[index].qty <= 0) {
-        cart.splice(index, 1);
-      }
-      updateCartBadge();
-      renderCart();
-    }
-
-    function renderCart() {
-      const container = document.getElementById('cart-items-container');
-      const totalPriceEl = document.getElementById('cart-total-price');
-
-      if (cart.length === 0) {
-        container.innerHTML = `<div class="text-center text-gray-400 py-12 text-xs">Keranjang belanja masih kosong</div>`;
-        totalPriceEl.innerText = 'Rp 0';
-        return;
-      }
-
-      let html = '';
-      let total = 0;
-
-      cart.forEach((item, index) => {
-        total += item.price * item.qty;
-        html += `
-            <div class="flex items-center justify-between bg-rose-50/50 p-3 rounded-2xl border border-rose-100">
-                <div class="flex items-center space-x-3">
-                    <img src="${item.image}" alt="${item.name}" class="w-12 h-12 rounded-xl object-cover">
-                    <div>
-                        <h4 class="font-bold text-xs text-gray-800">${item.name}</h4>
-                        <p class="text-[11px] text-[#D26986] font-semibold">Rp ${item.price.toLocaleString('id-ID')}</p>
-                    </div>
-                </div>
-                <div class="flex items-center space-x-2">
-                    <button onclick="updateQty(${index}, -1)" class="w-6 h-6 rounded-full bg-white border border-rose-200 text-gray-600 flex items-center justify-center text-xs hover:bg-rose-100">-</button>
-                    <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
-                    <button onclick="updateQty(${index}, 1)" class="w-6 h-6 rounded-full bg-white border border-rose-200 text-gray-600 flex items-center justify-center text-xs hover:bg-rose-100">+</button>
-                </div>
-            </div>
-        `;
-      });
-
-      container.innerHTML = html;
-      totalPriceEl.innerText = `Rp ${total.toLocaleString('id-ID')}`;
-    }
-
-    function checkout() {
-      if (cart.length === 0) {
-        showNotification('Keranjang belanja masih kosong!');
-        return;
-      }
-      let message = "Halo Ekimochi, saya ingin memesan:\n\n";
-      let total = 0;
-      cart.forEach(item => {
-        message += `- ${item.name} (${item.qty}x) @ Rp ${item.price.toLocaleString('id-ID')}\n`;
-        total += item.price * item.qty;
-      });
-      message += `\nTotal: Rp ${total.toLocaleString('id-ID')}\n\nMohon informasi ketersediaan dan pengirimannya. Terima kasih!`;
-      const encoded = encodeURIComponent(message);
-      window.open(`https://wa.me/6281234567890?text=${encoded}`, '_blank');
     }
 
     function filterCatalog(category) {
@@ -814,19 +737,24 @@
       filtered.slice(0, 8).forEach(item => {
         if (item.stock > 0) {
           html += `
-            <div class="flex items-center justify-between p-3 rounded-xl hover:bg-rose-50 transition cursor-pointer border border-transparent hover:border-rose-200" onclick='addToCartFromSearch(${JSON.stringify(item)})'>
-                <div class="flex items-center space-x-3">
+            <div class="flex items-center justify-between p-3 rounded-xl hover:bg-rose-50 transition border border-transparent hover:border-rose-200">
+                <a href="/products/${item.id}" class="flex items-center space-x-3 flex-1" onclick="closeSearchModal()">
                     <img src="${item.image}" alt="${item.name}" class="w-10 h-10 rounded-lg object-cover" onerror="this.src='/images/placeholder.png'">
                     <div>
                         <h4 class="font-bold text-xs text-gray-800">${item.name}</h4>
                         <p class="text-[10px] text-[#D26986] font-semibold">Rp ${item.price.toLocaleString('id-ID')}</p>
-                        <p class="text-[9px] text-gray-500">Stok: ${item.stock}</p>
+                        <p class="text-[9px] text-gray-500">Stok: ${item.stock} | ${item.category || 'Uncategorized'}</p>
                     </div>
-                </div>
-                <span class="text-xs text-[#D26986] font-bold"><i class="fa-solid fa-plus"></i> Tambah</span>
+                </a>
+                <form method="POST" action="/cart/add/${item.id}" class="inline">
+                    <input type="hidden" name="_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" class="text-xs text-[#D26986] font-bold px-3 py-2 rounded-lg hover:bg-rose-100 transition">
+                        <i class="fa-solid fa-plus"></i> Tambah
+                    </button>
+                </form>
             </div>
-          `;
-        } else {
+          `;        } else {
           html += `
             <div class="flex items-center justify-between p-3 rounded-xl bg-gray-50 opacity-60">
                 <div class="flex items-center space-x-3">
@@ -849,16 +777,17 @@
       resultsContainer.innerHTML = html;
     }
 
-    function addToCartFromSearch(product) {
-      addToCart(product.name, product.price, product.image);
-      closeSearchModal();
-    }
-
     function handleLoginSubmit() {
       closeLoginModal();
       showNotification('Berhasil masuk akun!');
     }
   </script>
+
+  @if(session('success'))
+  <script>
+    showNotification(@json(session('success')));
+  </script>
+  @endif
 </body>
 
 </html>

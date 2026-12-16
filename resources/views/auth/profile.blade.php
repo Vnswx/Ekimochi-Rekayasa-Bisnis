@@ -92,6 +92,64 @@
         </div>
       </div>
 
+
+      <!-- Riwayat Pesanan -->
+      <div class="mt-8 bg-white rounded-3xl shadow-lg border border-rose-100 overflow-hidden">
+        <div class="p-4 sm:p-6 border-b-2 border-rose-100 flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-lg sm:text-xl font-bold text-gray-900">
+            <i class="fa-solid fa-receipt text-[#D26986] mr-2"></i>Riwayat Pesanan
+          </h2>
+          <a href="{{ route('tracking.index') }}" class="text-xs font-bold text-[#D26986] hover:underline">
+            <i class="fa-solid fa-truck-fast mr-1"></i>Lacak Pesanan Lain
+          </a>
+        </div>
+
+        @if($orders->isEmpty())
+        <div class="p-10 text-center">
+          <div class="w-16 h-16 mx-auto rounded-full bg-rose-50 flex items-center justify-center mb-3">
+            <i class="fa-solid fa-box-open text-2xl text-[#D26986]"></i>
+          </div>
+          <p class="text-sm font-semibold text-gray-800">Belum ada pesanan</p>
+          <p class="text-xs text-gray-500 mt-1 mb-4">Yuk mulai belanja mochi favoritmu!</p>
+          <a href="{{ route('catalog.index') }}" class="inline-block bg-[#D26986] hover:bg-[#BD5773] text-white text-xs font-bold px-5 py-2.5 rounded-full transition">Lihat Katalog</a>
+        </div>
+        @else
+        <div class="divide-y divide-rose-100">
+          @foreach($orders as $order)
+          <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 hover:bg-rose-50/40 transition">
+            <div class="min-w-0">
+              <a href="{{ route('orders.show', $order) }}" class="font-bold text-sm text-gray-900 hover:text-[#D26986] transition">{{ $order->order_number }}</a>
+              <p class="text-xs text-gray-500 mt-0.5">
+                {{ $order->created_at->format('d M Y, H:i') }} WIB
+                @if($order->items_count) &middot; {{ $order->items_count }} item @endif
+              </p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-[10px] font-bold
+                @if($order->status === 'pending') bg-amber-100 text-amber-800
+                @elseif($order->status === 'processing') bg-blue-100 text-blue-800
+                @elseif($order->status === 'shipped') bg-indigo-100 text-indigo-800
+                @elseif($order->status === 'completed') bg-green-100 text-green-800
+                @else bg-red-100 text-red-800 @endif">
+                <i class="fa-solid fa-circle mr-1"></i>{{ \App\Models\Order::statusLabel($order->status) }}
+              </span>
+              <span class="text-sm font-extrabold text-[#D26986]">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</span>
+              <a href="{{ route('tracking.index', ['order' => $order->order_number]) }}" title="Lacak pesanan" class="w-9 h-9 rounded-full bg-white border border-rose-200 text-[#D26986] hover:bg-rose-50 flex items-center justify-center transition">
+                <i class="fa-solid fa-truck-fast text-xs"></i>
+              </a>
+              <a href="{{ route('orders.show', $order) }}" title="Detail pesanan" class="w-9 h-9 rounded-full bg-[#D26986] hover:bg-[#BD5773] text-white flex items-center justify-center transition">
+                <i class="fa-solid fa-eye text-xs"></i>
+              </a>
+            </div>
+          </div>
+          @endforeach
+        </div>
+        <div class="p-4 border-t border-rose-100">
+          {{ $orders->links('pagination::tailwind') }}
+        </div>
+        @endif
+      </div>
+
       @if(!$user->email)
       <div class="mt-6 p-4 bg-amber-50 border-l-4 border-amber-400 rounded-lg">
         <p class="text-sm font-semibold text-amber-800">Email belum diisi</p>

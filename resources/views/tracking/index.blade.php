@@ -25,7 +25,7 @@
     @error('order_number')<p class="text-xs text-red-500 mt-2">{{ $message }}</p>@enderror
   </div>
 
-  @if(isset($order) && $order)
+  @if(!empty($order_number) && $order)
   <div class="mt-8 bg-white rounded-3xl border border-rose-100 shadow-sm overflow-hidden">
     <div class="p-6 sm:p-8 border-b border-rose-100">
       <div class="flex flex-wrap items-center justify-between gap-4">
@@ -121,7 +121,7 @@
       @endif
     </div>
   </div>
-  @elseif(isset($order) && !$order)
+  @elseif(!empty($order_number) && !$order)
   <div class="mt-8 bg-white rounded-3xl border border-dashed border-rose-200 p-12 text-center">
     <p class="text-5xl mb-3">🔍</p>
     <p class="text-gray-600 font-semibold mb-1">Pesanan tidak ditemukan</p>

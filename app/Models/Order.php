@@ -20,6 +20,7 @@ class Order extends Model
         'courier_id',
         'tracking_number',
         'user_id',
+        'access_token',
         'customer_name',
         'customer_email',
         'customer_phone',
@@ -82,6 +83,25 @@ class Order extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Otorisasi akses order untuk pemilik akun maupun tamu:
+     * - order punya user  -> hanya pemiliknya (user_id cocok dengan yang login).
+     * - order tamu (user_id null) -> token session harus cocok dengan
+     *   access_token (dibuat saat checkout tanpa login).
+     */
+    public function accessibleBy(?int $userId, array $guestTokens): bool
+    {
+        if ($this->user_id !== null) {
+            return $userId !== null && $this->user_id === $userId;
+        }
+
+        $token = $guestTokens[$this->id] ?? null;
+
+        return is_string($token)
+            && is_string($this->access_token)
+            && hash_equals($this->access_token, $token);
     }
 
     public function items(): HasMany

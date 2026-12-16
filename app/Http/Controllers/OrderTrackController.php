@@ -11,9 +11,23 @@ class OrderTrackController extends Controller
     /**
      * Form lacak pesanan publik (tanpa login, tanpa data pribadi lengkap).
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        return view('tracking.index');
+        // Dukung ?order=INV-... dari tombol "Lacak" di profil/detail pesanan:
+        // langsung cari & tampilkan hasilnya.
+        $order = null;
+        $orderNumber = trim((string) $request->query('order', ''));
+
+        if ($orderNumber !== '') {
+            $order = Order::with(['items', 'payment', 'courier'])
+                ->where('order_number', $orderNumber)
+                ->first();
+        }
+
+        return view('tracking.index', [
+            'order' => $order,
+            'order_number' => $orderNumber,
+        ]);
     }
 
     /**

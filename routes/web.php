@@ -108,6 +108,33 @@ Route::get('/packages/custom/builder', [App\Http\Controllers\PackageController::
 Route::post('/packages/custom/add-to-cart', [App\Http\Controllers\PackageController::class, 'addCustomToCart'])->name('packages.addCustomToCart');
 Route::get('/packages/{package}', [App\Http\Controllers\PackageController::class, 'show'])->name('packages.show');
 Route::post('/packages/{package}/add-to-cart', [App\Http\Controllers\PackageController::class, 'addToCart'])->name('packages.addToCart');
+// Order detail, Checkout & Pembayaran (publik - tamu boleh pesan; akses order
+// tamu dikunci session token yang dibuat saat checkout)
+Route::get('/orders/{order}', [App\Http\Controllers\OrderController::class, 'show'])->name('orders.show');
+Route::get('/checkout', [App\Http\Controllers\CheckoutController::class, 'index'])->name('checkout.index');
+Route::post('/checkout', [App\Http\Controllers\CheckoutController::class, 'store'])->name('checkout.store');
+
+// QR Scan for Dine In
+Route::get('/scan/{qrToken}', function($qrToken) {
+    $table = App\Models\OutletTable::where('qr_token', $qrToken)
+        ->where('is_active', true)
+        ->with('outlet')
+        ->first();
+    
+    if (!$table) {
+        return redirect()->route('home')->with('error', 'QR Code tidak valid');
+    }
+    
+    // Redirect ke checkout dengan QR token
+    return redirect()->route('checkout.index', ['qr' => $qrToken]);
+})->name('scan.table');
+
+// Payment
+Route::get('/payment/{order}', [App\Http\Controllers\PaymentController::class, 'create'])->name('payment.create');
+Route::get('/payment/{payment}/show', [App\Http\Controllers\PaymentController::class, 'show'])->name('payment.show');
+Route::get('/payment/{payment}/status', [App\Http\Controllers\PaymentController::class, 'checkStatus'])->name('payment.status');
+Route::post('/payment/{payment}/method', [App\Http\Controllers\PaymentController::class, 'chooseMethod'])->name('payment.method');
+
 
 // Authenticated routes
 Route::middleware('auth')->group(function () {
@@ -138,35 +165,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notification.readAll');
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notification.read');
 
-    // Riwayat pesanan & RMA (pelanggan)
-    Route::get('/orders/{order}', [App\Http\Controllers\OrderController::class, 'show'])->name('orders.show');
+    // RMA (retur/tukar) - khusus pelanggan terdaftar
     Route::get('/orders/{order}/retur', [App\Http\Controllers\ReturnController::class, 'create'])->name('orders.retur.create');
     Route::post('/orders/{order}/retur', [App\Http\Controllers\ReturnController::class, 'store'])->name('orders.retur.store');
-
-    // Checkout
-    Route::get('/checkout', [App\Http\Controllers\CheckoutController::class, 'index'])->name('checkout.index');
-    Route::post('/checkout', [App\Http\Controllers\CheckoutController::class, 'store'])->name('checkout.store');
-    
-    // QR Scan for Dine In
-    Route::get('/scan/{qrToken}', function($qrToken) {
-        $table = App\Models\OutletTable::where('qr_token', $qrToken)
-            ->where('is_active', true)
-            ->with('outlet')
-            ->first();
-        
-        if (!$table) {
-            return redirect()->route('home')->with('error', 'QR Code tidak valid');
-        }
-        
-        // Redirect ke checkout dengan QR token
-        return redirect()->route('checkout.index', ['qr' => $qrToken]);
-    })->name('scan.table');
-
-    // Payment
-    Route::get('/payment/{order}', [App\Http\Controllers\PaymentController::class, 'create'])->name('payment.create');
-    Route::get('/payment/{payment}/show', [App\Http\Controllers\PaymentController::class, 'show'])->name('payment.show');
-    Route::get('/payment/{payment}/status', [App\Http\Controllers\PaymentController::class, 'checkStatus'])->name('payment.status');
-    Route::post('/payment/{payment}/method', [App\Http\Controllers\PaymentController::class, 'chooseMethod'])->name('payment.method');
 
     // Admin routes
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
