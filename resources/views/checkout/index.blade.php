@@ -48,6 +48,15 @@
   </div>
   @endif
 
+  @guest
+  <div class="mb-6 bg-blue-50 border-l-4 border-blue-500 text-blue-700 p-4 rounded-lg" role="alert">
+    <div class="flex items-center">
+      <i class="fa-solid fa-circle-info text-xl mr-3"></i>
+      <span class="font-medium">Checkout tanpa login — lengkapi data pembeli di bawah. Simpan nomor invoice Anda untuk melacak pesanan di halaman Lacak Pesanan.</span>
+    </div>
+  </div>
+  @endguest
+
   <form method="POST" action="{{ route('checkout.store') }}" id="checkoutForm" x-data="checkoutData()">
     @csrf
     
@@ -353,7 +362,7 @@
               <input type="text" 
                      id="customer_name" 
                      name="customer_name" 
-                     value="{{ old('customer_name', $user->name) }}" 
+                     value="{{ old('customer_name', $user->name ?? '') }}" 
                      required
                      class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#D26986] focus:ring-2 focus:ring-[#FBE8EE] text-sm @error('customer_name') border-red-500 @enderror"
                      placeholder="Masukkan nama lengkap">
@@ -373,7 +382,7 @@
               <input type="email" 
                      id="customer_email" 
                      name="customer_email" 
-                     value="{{ old('customer_email', $user->email) }}" 
+                     value="{{ old('customer_email', $user->email ?? '') }}" 
                      required
                      class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#D26986] focus:ring-2 focus:ring-[#FBE8EE] text-sm @error('customer_email') border-red-500 @enderror"
                      placeholder="email@example.com">

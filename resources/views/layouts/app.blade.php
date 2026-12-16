@@ -164,7 +164,9 @@
       <a href="{{ route('profile.show') }}" class="block text-gray-700 font-medium hover:text-[#D26986]">Profil Saya</a>
       <a href="{{ route('notification.index') }}" class="block text-gray-700 font-medium hover:text-[#D26986]">Preferensi Notifikasi</a>
       @endauth
-      <button onclick="openLoginModal()" class="w-full bg-[#D26986] text-white py-2 rounded-full font-semibold mt-2">Login / Register</button>
+      @guest
+      <a href="{{ route('login') }}" class="block w-full bg-[#D26986] text-white py-2 rounded-full font-semibold mt-2 text-center">Login / Register</a>
+      @endguest
     </div>
   </header>
 
@@ -206,8 +208,8 @@
         <div>
           <h4 class="font-bold text-gray-900 text-sm mb-4">Layanan Utama</h4>
           <ul class="space-y-2 text-xs text-gray-600">
-            <li><a href="{{ route('home') }}#varian" class="hover:text-[#D26986]">Pilihan Rasa Mochi</a></li>
-            <li><a href="{{ route('home') }}#paket" class="hover:text-[#D26986]">Paket Kotak Gift Box</a></li>
+            <li><a href="{{ route('catalog.index') }}" class="hover:text-[#D26986]">Pilihan Rasa Mochi</a></li>
+            <li><a href="{{ route('packages.index') }}" class="hover:text-[#D26986]">Paket Kotak Gift Box</a></li>
             <li><a href="{{ route('blog') }}" class="hover:text-[#D26986]">Voucher Diskon Spesial</a></li>
             <li><a href="{{ route('contact') }}" class="hover:text-[#D26986]">Katering Acara & Pesta</a></li>
             <li><a href="{{ route('testimonials.index') }}" class="hover:text-[#D26986]">Testimoni Pelanggan</a></li>
@@ -350,6 +352,16 @@
         closeSearchModal();
       }
     });
+  </script>
+<!-- Gambar apa pun yang gagal dimuat (file hilang di storage/upload) diganti placeholder -->
+  <script>
+    document.addEventListener('error', function (e) {
+      var img = e.target;
+      if (img.tagName === 'IMG' && !img.dataset.fallbackApplied) {
+        img.dataset.fallbackApplied = '1';
+        img.src = '{{ asset('images/placeholder.png') }}';
+      }
+    }, true);
   </script>
 
 </body>

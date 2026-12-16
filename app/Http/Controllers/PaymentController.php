@@ -106,7 +106,7 @@ class PaymentController extends Controller
      */
     public function create(Request $request, Order $order)
     {
-        if ($order->user_id !== auth()->id()) {
+        if (! $this->canAccessOrder($order)) {
             abort(403, 'Unauthorized access to order');
         }
 
@@ -154,7 +154,7 @@ class PaymentController extends Controller
     {
         $order = $payment->order;
 
-        if ($order->user_id !== auth()->id()) {
+        if (! $this->canAccessOrder($order)) {
             abort(403);
         }
 
@@ -176,7 +176,7 @@ class PaymentController extends Controller
     {
         $order = $payment->order;
 
-        if ($order->user_id !== auth()->id()) {
+        if (! $this->canAccessOrder($order)) {
             abort(403);
         }
 
@@ -255,7 +255,7 @@ class PaymentController extends Controller
     {
         $order = $payment->order;
 
-        if ($order->user_id !== auth()->id()) {
+        if (! $this->canAccessOrder($order)) {
             abort(403);
         }
 
@@ -334,6 +334,15 @@ class PaymentController extends Controller
                 'address' => Str::limit((string) $order->shipping_address, 200, ''),
             ],
         ];
+    }
+
+    /**
+     * Otorisasi akses order/payment: pemilik akun, atau tamu pemegang token
+     * session (dibuat saat checkout tanpa login).
+     */
+    private function canAccessOrder(Order $order): bool
+    {
+        return $order->accessibleBy(auth()->id(), session('guest_order_tokens', []));
     }
 
     /**

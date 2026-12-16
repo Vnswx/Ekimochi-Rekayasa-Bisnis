@@ -114,7 +114,7 @@
             <div class="flex items-center space-x-3">
               <!-- Product Image -->
               @if($product->image)
-                <img src="{{ asset('storage/' . $product->image) }}" 
+                <img src="{{ $product->image_url }}" 
                      alt="{{ $product->name }}" 
                      class="w-16 h-16 rounded-xl object-cover flex-shrink-0">
               @else

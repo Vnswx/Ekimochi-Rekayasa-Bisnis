@@ -18,7 +18,7 @@
     <div class="space-y-4">
       <div class="aspect-square bg-gradient-to-br from-[#FBE8EE] to-white rounded-3xl border border-rose-100 overflow-hidden">
         @if($package->image)
-          <img src="{{ asset('storage/' . $package->image) }}" 
+          <img src="{{ $package->image_url }}" 
                alt="{{ $package->name }}" 
                class="w-full h-full object-cover">
         @else

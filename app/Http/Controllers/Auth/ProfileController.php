@@ -8,6 +8,7 @@ use App\Http\Requests\UpdatePasswordRequest;
 use App\Http\Requests\UpdateProfilePhotoRequest;
 use App\Http\Requests\UpdateProfileRequest;
 use Illuminate\Http\RedirectResponse;
+use App\Models\Order;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -20,8 +21,17 @@ class ProfileController extends Controller
      */
     public function show(): View
     {
+        // Riwayat pesanan milik akun ini (terbaru dulu), dengan jumlah item
+        // tiap order untuk ditampilkan ringkas di profil.
+        $orders = Order::with(['payment', 'courier'])
+            ->withCount('items')
+            ->where('user_id', Auth::id())
+            ->orderBy('created_at', 'desc')
+            ->paginate(6);
+
         return view('auth.profile', [
-            'user' => Auth::user()
+            'user' => Auth::user(),
+            'orders' => $orders,
         ]);
     }
 

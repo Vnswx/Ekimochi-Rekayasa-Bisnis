@@ -16,11 +16,6 @@ use Illuminate\Validation\ValidationException;
 
 class CheckoutController extends Controller
 {
-    public function __construct()
-    {
-        $this->middleware('auth');
-    }
-
     public function index(Request $request)
     {
         $cart = session('cart', []);
@@ -301,6 +296,13 @@ class CheckoutController extends Controller
             // Calculate estimated ready time
             $estimatedReadyTime = $this->calculateEstimatedReadyTime($validated['order_type'], $totalItemCount);
 
+            // Order tamu (tanpa login): simpan token akses acak; token ditaruh
+            // di session setelah commit supaya payment/order detail bisa dibuka.
+            $guestAccessToken = null;
+            if (! auth()->check()) {
+                $guestAccessToken = \Illuminate\Support\Str::random(32);
+            }
+
             $order = Order::create([
                 'order_number' => Order::generateOrderNumber(),
                 'order_type' => $validated['order_type'],
@@ -352,10 +354,20 @@ class CheckoutController extends Controller
                 }
             }
 
+            if ($guestAccessToken) {
+                $order->update(['access_token' => $guestAccessToken]);
+            }
+
             DB::commit();
 
             session()->forget('cart');
             session()->forget('cart_custom_packages');
+
+            if ($guestAccessToken) {
+                $guestTokens = session('guest_order_tokens', []);
+                $guestTokens[$order->id] = $guestAccessToken;
+                session(['guest_order_tokens' => $guestTokens]);
+            }
 
             return redirect()->route('payment.create', $order)
                 ->with('success', 'Order berhasil dibuat. Silakan lanjutkan pembayaran.');

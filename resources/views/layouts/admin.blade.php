@@ -136,6 +136,16 @@
   </footer>
 
   @yield('scripts')
+<!-- Gambar apa pun yang gagal dimuat (file hilang di storage/upload) diganti placeholder -->
+  <script>
+    document.addEventListener('error', function (e) {
+      var img = e.target;
+      if (img.tagName === 'IMG' && !img.dataset.fallbackApplied) {
+        img.dataset.fallbackApplied = '1';
+        img.src = '{{ asset('images/placeholder.png') }}';
+      }
+    }, true);
+  </script>
 
 </body>
 </html>

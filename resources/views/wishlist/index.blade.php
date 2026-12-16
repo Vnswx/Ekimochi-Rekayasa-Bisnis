@@ -36,7 +36,7 @@
       <a href="{{ route('catalog.show', $product) }}">
         <div class="aspect-square bg-gradient-to-br from-[#FBE8EE] to-white overflow-hidden">
           @if($product->image)
-            <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
+            <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
           @else
             <div class="w-full h-full flex items-center justify-center text-6xl">🍡</div>
           @endif
