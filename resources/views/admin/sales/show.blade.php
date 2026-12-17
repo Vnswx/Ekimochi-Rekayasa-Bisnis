@@ -9,7 +9,7 @@
     <!-- Header & Actions -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8">
       <div>
-        <h1 class="text-2xl font-bold text-gray-900">Detail Pesanan #{{ $order->order_number }}</h1>
+        <h1 class="text-xl sm:text-2xl font-bold text-gray-900">Detail Pesanan #{{ $order->order_number }}</h1>
         <p class="text-sm text-gray-500 mt-1">Informasi lengkap pesanan dan transaksi</p>
       </div>
       <div class="mt-4 sm:mt-0 flex items-center gap-3">

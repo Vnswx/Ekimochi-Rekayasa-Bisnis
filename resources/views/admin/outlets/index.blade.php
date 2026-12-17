@@ -5,14 +5,14 @@
 @section('content')
 <div class="container mx-auto px-4 py-8">
     <div class="mb-8">
-        <h1 class="text-3xl font-bold text-gray-900">Outlet & QR Code Meja</h1>
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Outlet & QR Code Meja</h1>
         <p class="text-gray-600 mt-2">Kelola outlet dan generate QR code untuk setiap meja</p>
     </div>
 
     @foreach($outlets as $outlet)
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
         <div class="p-6 border-b border-gray-200">
-            <div class="flex items-center justify-between gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div class="flex items-center gap-4 min-w-0">
                     @if($outlet->image_url)
                     <img src="{{ $outlet->image_url }}" alt="Outlet {{ $outlet->name }}"
@@ -22,7 +22,7 @@
                         <i class="fa-solid fa-store text-[#D26986]"></i>
                     </div>
                     @endif
-                    <div>
+                    <div class="min-w-0">
                         <h2 class="text-xl font-bold text-gray-900">{{ $outlet->name }}</h2>
                         <p class="text-sm text-gray-600 mt-1">{{ $outlet->address }}, {{ $outlet->city }}</p>
                         <p class="text-sm text-gray-500">{{ $outlet->phone }}</p>

@@ -160,7 +160,7 @@
                 @endif
               </div>
               <p class="text-xs text-gray-600">{{ $order->customer_name }}</p>
-              <div class="flex items-center gap-3 mt-2 text-xs text-gray-500">
+              <div class="flex flex-wrap items-center gap-3 mt-2 text-xs text-gray-500">
                 <span><i class="fa-solid fa-box mr-1"></i>{{ $order->items->count() }} item</span>
                 <span>â€¢</span>
                 <span class="font-semibold text-[#D26986]">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</span>

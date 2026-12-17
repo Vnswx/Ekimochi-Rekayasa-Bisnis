@@ -246,7 +246,7 @@
 
       @else
       <!-- Empty State -->
-      <div class="bg-white rounded-3xl p-12 text-center border border-rose-100 shadow-sm">
+      <div class="bg-white rounded-3xl p-6 sm:p-12 text-center border border-rose-100 shadow-sm">
         <i class="fa-solid fa-box-open text-6xl text-gray-300 mb-4"></i>
         <h3 class="text-xl font-bold text-gray-800 mb-2">Produk Tidak Ditemukan</h3>
         <p class="text-sm text-gray-500 mb-6">Tidak ada produk yang sesuai dengan filter Anda.</p>

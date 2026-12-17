@@ -1,5 +1,5 @@
 <section class="mt-16">
-  <div class="flex items-center justify-between mb-6">
+  <div class="flex items-center justify-between flex-wrap gap-2 mb-6">
     <h2 class="text-2xl font-extrabold text-gray-900">Ulasan Pelanggan</h2>
     @if($product->testimonials_count > 0)
       <p class="text-sm font-semibold text-[#D26986]">
@@ -17,7 +17,7 @@
       <form method="POST" action="{{ route('catalog.testimonial.store', $product) }}" class="bg-white p-6 rounded-2xl border border-rose-100 mb-6 space-y-3">
         @csrf
         <label class="block font-semibold">Beri penilaian</label>
-        <select name="rating" class="border rounded-lg p-2" required>
+        <select name="rating" class="w-full border rounded-lg p-2" required>
           @for($i = 5; $i >= 1; $i--)
             <option value="{{ $i }}">{{ $i }} bintang</option>
           @endfor

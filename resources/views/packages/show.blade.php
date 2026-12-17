@@ -29,7 +29,7 @@
       </div>
 
       <!-- Package Features -->
-      <div class="grid grid-cols-3 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div class="bg-white rounded-2xl border border-rose-100 p-4 text-center">
           <div class="text-2xl mb-1"></div>
           <p class="text-xs text-gray-500">Kategori</p>
@@ -130,7 +130,7 @@
         </div>
 
         <!-- Action Buttons -->
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <a href="{{ route('packages.index') }}" 
              class="inline-flex items-center justify-center px-6 py-4 bg-white border-2 border-gray-200 text-gray-700 font-bold rounded-xl hover:bg-gray-50 transition">
             <i class="fa-solid fa-arrow-left mr-2"></i>

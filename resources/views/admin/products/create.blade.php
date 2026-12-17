@@ -258,15 +258,15 @@
         </div>
 
         <!-- Form Actions -->
-        <div class="px-6 sm:px-8 py-6 bg-gray-50 border-t border-gray-200 flex items-center justify-between">
+        <div class="px-6 sm:px-8 py-6 bg-gray-50 border-t border-gray-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <a href="{{ route('admin.products.index') }}" 
-             class="inline-flex items-center px-5 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-xl transition">
+             class="inline-flex items-center justify-center w-full sm:w-auto px-5 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-xl transition">
             <i class="fa-solid fa-arrow-left mr-2"></i>
             Batal
           </a>
           
           <button type="submit" 
-                  class="inline-flex items-center px-6 py-3 bg-[#D26986] hover:bg-[#BD5773] text-white font-bold rounded-xl transition transform active:scale-95 shadow-lg">
+                  class="inline-flex items-center justify-center w-full sm:w-auto px-6 py-3 bg-[#D26986] hover:bg-[#BD5773] text-white font-bold rounded-xl transition transform active:scale-95 shadow-lg">
             <i class="fa-solid fa-save mr-2"></i>
             Simpan Produk
           </button>

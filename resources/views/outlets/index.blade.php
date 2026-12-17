@@ -15,7 +15,7 @@
       </p>
       
       <!-- Quick Stats -->
-      <div class="grid grid-cols-3 gap-6 mt-12 max-w-2xl mx-auto">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-12 max-w-2xl mx-auto">
         <div class="bg-white rounded-2xl p-6 shadow-sm border border-rose-100">
           <div class="w-12 h-12 rounded-full bg-rose-100 text-[#D26986] flex items-center justify-center text-xl font-bold mb-3 mx-auto">
             <i class="fa-solid fa-store"></i>

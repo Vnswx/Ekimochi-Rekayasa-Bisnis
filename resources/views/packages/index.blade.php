@@ -20,7 +20,7 @@
   <!-- Options Section -->
   <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
     <!-- Pre-made Packages -->
-    <div class="bg-gradient-to-br from-[#D26986] to-[#BD5773] rounded-3xl p-8 text-white shadow-xl">
+    <div class="bg-gradient-to-br from-[#D26986] to-[#BD5773] rounded-3xl p-6 sm:p-8 text-white shadow-xl">
       <div class="flex items-center justify-between mb-4">
         <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center">
           <i class="fa-solid fa-box-open text-3xl"></i>
@@ -39,7 +39,7 @@
     </div>
 
     <!-- Custom Package -->
-    <div class="bg-white border-2 border-[#D26986] rounded-3xl p-8 shadow-xl hover:shadow-2xl transition">
+    <div class="bg-white border-2 border-[#D26986] rounded-3xl p-6 sm:p-8 shadow-xl hover:shadow-2xl transition">
       <div class="flex items-center justify-between mb-4">
         <div class="w-16 h-16 bg-[#FBE8EE] rounded-2xl flex items-center justify-center">
           <i class="fa-solid fa-wand-magic-sparkles text-3xl text-[#D26986]"></i>
@@ -146,7 +146,7 @@
     </div>
     @else
     <!-- Empty State -->
-    <div class="bg-white rounded-3xl border border-rose-100 shadow-sm p-16 text-center">
+    <div class="bg-white rounded-3xl border border-rose-100 shadow-sm p-6 sm:p-16 text-center">
       <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gray-100 mb-4">
         <i class="fa-solid fa-box-open text-4xl text-gray-400"></i>
       </div>
@@ -161,7 +161,7 @@
   </div>
 
   <!-- Info Section -->
-  <div class="mt-12 bg-gradient-to-r from-[#FBE8EE] to-white rounded-3xl p-8 border border-rose-100">
+  <div class="mt-12 bg-gradient-to-r from-[#FBE8EE] to-white rounded-3xl p-6 sm:p-8 border border-rose-100">
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
       <div class="flex items-start space-x-4">
         <div class="flex-shrink-0 w-12 h-12 bg-[#D26986] rounded-xl flex items-center justify-center text-white">

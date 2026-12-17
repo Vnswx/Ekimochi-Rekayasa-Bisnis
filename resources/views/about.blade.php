@@ -26,7 +26,7 @@
         <img src="{{ asset('images/homepage/strawberry.png') }}" alt="Ekimochi Story" class="rounded-2xl w-full h-96 object-cover">
       </div>
       <!-- Floating Badge -->
-      <div class="absolute -bottom-6 -right-6 bg-white p-4 rounded-2xl shadow-lg border border-rose-100 flex items-center space-x-3">
+      <div class="absolute -bottom-6 -right-2 sm:-right-6 bg-white p-4 rounded-2xl shadow-lg border border-rose-100 flex items-center space-x-3">
         <div class="w-12 h-12 rounded-full bg-rose-100 flex items-center justify-center text-[#D26986] font-bold text-lg">
           <i class="fa-solid fa-heart"></i>
         </div>

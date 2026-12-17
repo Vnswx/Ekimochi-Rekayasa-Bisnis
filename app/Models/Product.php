@@ -28,6 +28,12 @@ class Product extends Model
     ];
 
     /**
+     * Sertakan image_url (accessor) saat model diserialisasi
+     * (toArray/JSON), misalnya ke session paket custom.
+     */
+    protected $appends = ['image_url'];
+
+    /**
      * Get the category that owns the product.
      */
     public function category(): BelongsTo

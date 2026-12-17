@@ -39,10 +39,10 @@
       <!-- Logo -->
       <div class="flex items-center space-x-8">
         <a href="{{ route('home') }}" class="flex items-center space-x-2">
-          <img src="{{ \App\Models\Setting::get('logo_path') ? asset('storage/' . \App\Models\Setting::get('logo_path')) : asset('images/homepage/logo perusahaan.png') }}" alt="{{ \App\Models\Setting::get('store_name', 'Ekimochi') }}" style="width: 200px;">
+          <img src="{{ \App\Models\Setting::get('logo_path') ? asset('storage/' . \App\Models\Setting::get('logo_path')) : asset('images/homepage/logo perusahaan.png') }}" alt="{{ \App\Models\Setting::get('store_name', 'Ekimochi') }}" class="w-[130px] sm:w-[200px]">
         </a>
         <!-- Navbar Utama Tanpa Dropdown -->
-        <nav class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-rose-100 shadow-sm">
+        <nav class="hidden md:block bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-rose-100 shadow-sm">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-20">
               <!-- Navlist Navigasi -->
@@ -203,7 +203,7 @@
       <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-12 border-b border-rose-100">
         <!-- Col 1 -->
         <div class="space-y-4">
-          <img src="{{ \App\Models\Setting::get('logo_path') ? asset('storage/' . \App\Models\Setting::get('logo_path')) : asset('images/homepage/logo perusahaan.png') }}" alt="{{ \App\Models\Setting::get('store_name', 'Ekimochi') }}" style="width: 200px;">
+          <img src="{{ \App\Models\Setting::get('logo_path') ? asset('storage/' . \App\Models\Setting::get('logo_path')) : asset('images/homepage/logo perusahaan.png') }}" alt="{{ \App\Models\Setting::get('store_name', 'Ekimochi') }}" class="w-[130px] sm:w-[200px]">
           <p class="text-gray-500 text-xs leading-relaxed">{{ \App\Models\Setting::get('store_tagline', 'Mochi lembut premium dengan isian buah segar dan lelehan cokelat pilihan.') }}</p>
           <div class="flex space-x-3 text-gray-500">
             <a href="{{ \App\Models\Setting::get('social_instagram', 'https://instagram.com') }}" target="_blank" rel="noopener" class="w-8 h-8 rounded-full bg-rose-50 flex items-center justify-center hover:text-[#D26986] transition"><i class="fa-brands fa-instagram"></i></a>

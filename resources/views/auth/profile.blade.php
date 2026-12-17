@@ -158,7 +158,7 @@
       @endif
 
       <!-- Stats -->
-      <div class="mt-8 grid grid-cols-3 gap-2 sm:gap-4">
+      <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4">
         <div class="bg-rose-50 p-3 sm:p-4 rounded-2xl text-center border border-rose-100">
           <p class="text-xl sm:text-2xl font-bold text-[#D26986]">{{ $user->created_at->diffInDays(now()) }}</p>
           <p class="text-xs text-gray-600 mt-1">Hari Bergabung</p>
