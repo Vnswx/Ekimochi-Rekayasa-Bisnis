@@ -175,7 +175,7 @@
       <a href="{{ route('outlets.index') }}" class="block text-gray-700 font-medium hover:text-[#D26986]">Outlet</a>
       <a href="{{ route('blog') }}" class="block text-gray-700 font-medium hover:text-[#D26986]">Blog</a>
       <a href="{{ route('faq') }}" class="block text-gray-700 font-medium hover:text-[#D26986]">FAQ</a>
-      <button class="w-full bg-[#D26986] text-white py-2 rounded-full font-semibold mt-2"><a href="{{ route('login') }}">Login</a></button>
+      <button onclick="window.location.href='{{ route('login') }}'"  class="w-full bg-[#D26986] text-white py-2 rounded-full font-semibold mt-2">Login / Register</button>
     </div>
   </header>
 
