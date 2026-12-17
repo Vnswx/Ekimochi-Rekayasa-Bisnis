@@ -61,10 +61,10 @@
       <!-- Logo -->
       <div class="flex items-center space-x-8">
         <a href="{{ route('home') }}" class="flex items-center space-x-2">
-          <img src="{{ \App\Models\Setting::get('logo_path') ? asset('storage/' . \App\Models\Setting::get('logo_path')) : asset('images/homepage/logo perusahaan.png') }}" alt="{{ \App\Models\Setting::get('store_name', 'Ekimochi') }}" style="width: 200px;">
+          <img src="{{ \App\Models\Setting::get('logo_path') ? asset('storage/' . \App\Models\Setting::get('logo_path')) : asset('images/homepage/logo perusahaan.png') }}" alt="{{ \App\Models\Setting::get('store_name', 'Ekimochi') }}" class="w-[120px] sm:w-[200px]">
         </a>
         <!-- Navbar Utama Tanpa Dropdown -->
-        <nav class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-rose-100 shadow-sm">
+        <nav class="hidden md:block bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-rose-100 shadow-sm">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-20">
               <!-- Navlist Navigasi -->
@@ -83,7 +83,7 @@
       </div>
 
       <!-- Right Actions -->
-      <div class="flex items-center space-x-4">
+      <div class="flex items-center space-x-2 sm:space-x-4">
         <!-- Search Button -->
         <button onclick="openSearchModal()" class="p-2 text-gray-600 hover:text-[#D26986] transition rounded-full hover:bg-rose-50">
           <i class="fa-solid fa-magnifying-glass text-lg"></i>
@@ -110,12 +110,12 @@
         @auth
         <!-- Profile Dropdown (Authenticated) -->
         <div class="relative" x-data="{ open: false }">
-          <button @click="open = !open" class="flex items-center space-x-2 bg-[#D26986] hover:bg-[#BD5773] text-white px-4 py-2.5 rounded-full font-semibold text-sm shadow-md transition">
+          <button @click="open = !open" class="flex items-center space-x-2 bg-[#D26986] hover:bg-[#BD5773] text-white px-3 sm:px-4 py-2.5 rounded-full font-semibold text-sm shadow-md transition">
             <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center text-xs font-bold">
               {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
             </div>
             <span class="hidden sm:inline">{{ Str::limit(Auth::user()->name, 15) }}</span>
-            <i class="fa-solid fa-chevron-down text-xs"></i>
+            <i class="fa-solid fa-chevron-down text-xs hidden sm:inline"></i>
           </button>
           
           <!-- Dropdown Menu -->
@@ -591,7 +591,7 @@
 
       <div class="flex flex-col sm:flex-row items-center justify-between pt-8 text-xs text-gray-500">
         <p>&copy; 2026 {{ \App\Models\Setting::get('store_name', 'Ekimochi') }} Indonesia. All rights reserved.</p>
-        <div class="flex space-x-6 mt-4 sm:mt-0">
+        <div class="flex flex-wrap justify-center space-x-6 mt-4 sm:mt-0">
           <a href="{{ route('privacy') }}" class="hover:text-[#D26986]">Kebijakan Privasi</a>
           <a href="{{ route('terms') }}" class="hover:text-[#D26986]">Syarat & Ketentuan</a>
           <a href="{{ route('blog') }}" class="hover:text-[#D26986]">Blog</a>

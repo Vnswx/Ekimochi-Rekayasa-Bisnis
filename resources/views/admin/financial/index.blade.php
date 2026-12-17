@@ -15,7 +15,7 @@
       <h1 class="text-2xl font-extrabold text-gray-900">Laporan Laba / Rugi</h1>
       <p class="text-sm text-gray-500 mt-1">Pendapatan order lunas (Midtrans) − refund RMA − pengeluaran.</p>
     </div>
-    <form method="GET" class="flex items-center gap-3">
+    <form method="GET" class="flex flex-wrap items-center gap-3">
       <input type="date" name="from" value="{{ $from->toDateString() }}" class="px-3 py-2 border border-gray-300 rounded-xl text-sm">
       <span class="text-gray-400">s.d.</span>
       <input type="date" name="to" value="{{ $to->toDateString() }}" class="px-3 py-2 border border-gray-300 rounded-xl text-sm">
@@ -104,7 +104,7 @@
   </div>
 
   <!-- Detail pengeluaran -->
-  <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden mb-8">
+  <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-x-auto mb-8">
     <div class="px-6 py-4 border-b border-gray-100">
       <h2 class="text-sm font-bold text-gray-900">Daftar Pengeluaran</h2>
     </div>
@@ -141,7 +141,7 @@
   </div>
 
   <!-- Order lunas periode -->
-  <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+  <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-x-auto">
     <div class="px-6 py-4 border-b border-gray-100">
       <h2 class="text-sm font-bold text-gray-900">Order Lunas (Pendapatan)</h2>
     </div>

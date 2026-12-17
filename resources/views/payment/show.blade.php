@@ -156,14 +156,14 @@
           <p class="text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">
             Nomor Virtual Account {{ strtoupper((string) $payment->bank_name) }}
           </p>
-          <p class="text-2xl font-extrabold text-[#D26986] tracking-wider">{{ $payment->va_number }}</p>
+          <p class="text-2xl font-extrabold text-[#D26986] tracking-wider break-all">{{ $payment->va_number }}</p>
         </div>
         @endif
       </div>
 
       @if($isSettled)
       <!-- Pembayaran berhasil -->
-      <div class="bg-white rounded-2xl border border-rose-100 shadow-sm p-8 text-center">
+      <div class="bg-white rounded-2xl border border-rose-100 shadow-sm p-6 sm:p-8 text-center">
         <div class="w-20 h-20 mx-auto rounded-full bg-emerald-50 flex items-center justify-center mb-4">
           <i class="fa-solid fa-circle-check text-emerald-500 text-4xl"></i>
         </div>
@@ -252,7 +252,7 @@
       @elseif($isPending)
       @if($isExpired)
       <!-- Sesi kedaluwarsa -->
-      <div class="bg-white rounded-2xl border border-rose-100 shadow-sm p-8 text-center">
+      <div class="bg-white rounded-2xl border border-rose-100 shadow-sm p-6 sm:p-8 text-center">
         <div class="w-20 h-20 mx-auto rounded-full bg-amber-50 flex items-center justify-center mb-4">
           <i class="fa-solid fa-hourglass-end text-amber-500 text-4xl"></i>
         </div>
@@ -357,7 +357,7 @@
 
       @else
       <!-- Status lain (deny / cancel / expire) -->
-      <div class="bg-white rounded-2xl border border-rose-100 shadow-sm p-8 text-center">
+      <div class="bg-white rounded-2xl border border-rose-100 shadow-sm p-6 sm:p-8 text-center">
         <div class="w-20 h-20 mx-auto rounded-full bg-red-50 flex items-center justify-center mb-4">
           <i class="fa-solid fa-circle-xmark text-red-500 text-4xl"></i>
         </div>

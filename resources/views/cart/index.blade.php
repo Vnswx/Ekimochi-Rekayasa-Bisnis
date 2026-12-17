@@ -41,7 +41,7 @@
 
   @if(empty($cartItems) && empty($customPackages))
   <!-- Empty Cart State -->
-  <div class="bg-white rounded-3xl border border-rose-100 shadow-sm p-16 text-center">
+  <div class="bg-white rounded-3xl border border-rose-100 shadow-sm p-6 sm:p-16 text-center">
     <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-gray-100 mb-6">
       <i class="fa-solid fa-cart-shopping text-5xl text-gray-400"></i>
     </div>
@@ -193,10 +193,17 @@
                   @if(isset($package['product_details'][$item['id']]))
                   @php
                     $product = (object) $package['product_details'][$item['id']];
+                    // Fallback untuk session lama yang dibuat sebelum image_url disertakan di toArray()
+                    $productImageUrl = $product->image_url
+                        ?? (str_starts_with((string) $product->image, 'http')
+                            ? $product->image
+                            : (str_starts_with((string) $product->image, 'images/')
+                                ? asset($product->image)
+                                : asset('storage/' . $product->image)));
                   @endphp
                   <div class="flex items-center space-x-2 bg-white rounded-lg p-2 border border-gray-200">
                     @if($product->image)
-                      <img src="{{ $product->image_url }}" 
+                      <img src="{{ $productImageUrl }}" 
                            alt="{{ $product->name }}" 
                            class="w-10 h-10 rounded object-cover flex-shrink-0">
                     @else

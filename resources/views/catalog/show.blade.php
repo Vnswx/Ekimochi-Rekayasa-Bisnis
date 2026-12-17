@@ -58,7 +58,7 @@
             <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 leading-tight mb-3">
               {{ $product->name }}
             </h1>
-            <div class="flex items-baseline space-x-2">
+            <div class="flex items-baseline flex-wrap space-x-2 gap-y-1">
               @if(!empty($activePromo))
               <span class="text-4xl font-extrabold text-[#D26986]">
                 Rp {{ number_format($activePromo->discountedPrice($product->price), 0, ',', '.') }}

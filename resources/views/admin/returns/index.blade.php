@@ -7,7 +7,7 @@
   <h1 class="text-2xl font-bold mb-6">Retur & Tukar</h1>
 
   <form method="GET" class="mb-4">
-    <select name="status" class="border rounded-lg p-2" onchange="this.form.submit()">
+    <select name="status" class="border rounded-lg p-2 w-full sm:w-auto" onchange="this.form.submit()">
       <option value="">Semua status</option>
       @foreach(['diajukan','disetujui','ditolak','selesai'] as $s)
         <option value="{{ $s }}" {{ request('status') === $s ? 'selected' : '' }}>{{ ucfirst($s) }}</option>

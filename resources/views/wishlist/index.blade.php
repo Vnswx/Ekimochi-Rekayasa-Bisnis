@@ -20,7 +20,7 @@
   @endif
 
   @if($wishlists->isEmpty())
-  <div class="bg-white rounded-3xl border border-dashed border-rose-200 p-16 text-center">
+  <div class="bg-white rounded-3xl border border-dashed border-rose-200 p-8 sm:p-16 text-center">
     <p class="text-5xl mb-4">🤍</p>
     <p class="text-gray-600 font-semibold mb-1">Wishlist Anda masih kosong</p>
     <p class="text-sm text-gray-400 mb-6">Simpan produk favorit untuk dibeli nanti.</p>

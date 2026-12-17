@@ -50,9 +50,11 @@
         
         /* Responsive */
         @media (max-width: 768px) {
+            .nav-brand { font-size: 24px; }
+            .nav-links { gap: 14px; }
             .hero-title { font-size: 36px; }
             .hero-subtitle { font-size: 18px; }
-            .hero-buttons { flex-direction: column; }
+            .hero-buttons { flex-direction: column; align-items: center; }
             .btn-primary, .btn-secondary { width: 100%; max-width: 300px; }
         }
     </style>
