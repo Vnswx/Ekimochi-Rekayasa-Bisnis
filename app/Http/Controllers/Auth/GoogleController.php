@@ -20,12 +20,9 @@ class GoogleController extends Controller
     public function redirectToGoogle(): RedirectResponse
     {
         try {
-            // Fix SSL certificate path for Guzzle/Socialite
-            $certPath = 'C:\laragon\bin\php\php-8.3.16-Win32-vs16-x64\extras\ssl\cacert.pem';
-            
             return Socialite::driver('google')
                 ->setHttpClient(new \GuzzleHttp\Client([
-                    'verify' => file_exists($certPath) ? $certPath : true
+                    'verify' => $this->sslVerifyOption()
                 ]))
                 ->redirect();
         } catch (Exception $e) {
@@ -39,13 +36,14 @@ class GoogleController extends Controller
     public function handleGoogleCallback(): RedirectResponse
     {
         try {
-            // Fix SSL certificate path for Guzzle/Socialite
-            $certPath = 'C:\laragon\bin\php\php-8.3.16-Win32-vs16-x64\extras\ssl\cacert.pem';
-            
+            // stateless(): matikan validasi state session (sering gagal di
+            // lingkungan lokal/XAMPP karena cookie session tidak ikut terbawa
+            // saat redirect balik dari Google)
             $googleUser = Socialite::driver('google')
                 ->setHttpClient(new \GuzzleHttp\Client([
-                    'verify' => file_exists($certPath) ? $certPath : true
+                    'verify' => $this->sslVerifyOption()
                 ]))
+                ->stateless()
                 ->user();
 
             // Find existing user by google_id or email
@@ -116,5 +114,30 @@ class GoogleController extends Controller
         }
         
         return $username;
+    }
+
+    /**
+     * Path CA bundle untuk verifikasi SSL Guzzle: pakai nilai php.ini
+     * dulu, lalu fallback ke lokasi umum cacert.pem XAMPP/Laragon.
+     */
+    private function sslVerifyOption(): mixed
+    {
+        foreach (['curl.cainfo', 'openssl.cafile'] as $ini) {
+            $path = ini_get($ini);
+            if ($path && is_file($path)) {
+                return $path;
+            }
+        }
+
+        foreach ([
+            'C:\\xampp\\php\\extras\\ssl\\cacert.pem',
+            'C:\\laragon\\bin\\php\\php-8.3.16-Win32-vs16-x64\\extras\\ssl\\cacert.pem',
+        ] as $path) {
+            if (is_file($path)) {
+                return $path;
+            }
+        }
+
+        return true;
     }
 }
