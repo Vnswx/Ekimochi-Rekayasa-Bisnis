@@ -39,7 +39,7 @@
       <!-- Logo -->
       <div class="flex items-center space-x-8">
         <a href="{{ route('home') }}" class="flex items-center space-x-2">
-          <img src="{{ \App\Models\Setting::get('logo_path') ? asset('storage/' . \App\Models\Setting::get('logo_path')) : asset('images/homepage/logo perusahaan.png') }}" alt="{{ \App\Models\Setting::get('store_name', 'Ekimochi') }}" class="w-[130px] sm:w-[200px]">
+          <img src="{{ \App\Models\Setting::get('logo_path') ? asset('storage/' . \App\Models\Setting::get('logo_path')) : asset('images/homepage/logo perusahaan.png') }}" alt="{{ \App\Models\Setting::get('store_name', 'Ekimochi') }}" class="w-[120px] sm:w-[200px]">
         </a>
         <!-- Navbar Utama Tanpa Dropdown -->
         <nav class="hidden md:block bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-rose-100 shadow-sm">
@@ -47,7 +47,7 @@
             <div class="flex items-center justify-between h-20">
               <!-- Navlist Navigasi -->
               <div class="md:flex items-center space-x-1 text-sm font-medium text-gray-600">
-                <a href="/" class="nav-link px-3 py-2 rounded-lg hover:text-white hover:bg-[#D26986] transition">Beranda</a>
+                 <a href="/" class="nav-link px-3 py-2 rounded-lg hover:text-white hover:bg-[#D26986] transition">Beranda</a>
                 <a href="{{ route('catalog.index') }}" class="nav-link px-3 py-2 rounded-lg hover:text-white hover:bg-[#D26986] transition">Katalog</a>
                 <a href="{{ route('packages.index') }}" class="nav-link px-3 py-2 rounded-lg hover:text-white hover:bg-[#D26986] transition">Paket Box</a>
                 <a href="{{ route('about') }}" class="nav-link px-3 py-2 rounded-lg hover:text-white hover:bg-[#D26986] transition">Tentang Kami</a>
@@ -61,7 +61,7 @@
       </div>
 
       <!-- Right Actions -->
-      <div class="flex items-center space-x-4">
+      <div class="flex items-center space-x-2 sm:space-x-4">
         <!-- Search Button -->
         <button onclick="openSearchModal()" class="p-2 text-gray-600 hover:text-[#D26986] transition rounded-full hover:bg-rose-50">
           <i class="fa-solid fa-magnifying-glass text-lg"></i>
@@ -86,24 +86,14 @@
         @endauth
 
         @auth
-        <!-- Notification Bell -->
-        <a href="{{ route('notification.index') }}" title="Notifikasi"
-           class="relative p-2 text-gray-600 hover:text-[#D26986] transition rounded-full hover:bg-rose-50 {{ request()->routeIs('notification.*') ? 'text-[#D26986] bg-rose-50' : '' }}">
-          <i class="fa-regular fa-bell text-lg"></i>
-          @if(($unreadNotifications = Auth::user()->unreadNotifications()->count()) > 0)
-          <span class="absolute top-0 right-0 bg-[#D26986] text-white text-xs min-w-5 h-5 px-1 flex items-center justify-center rounded-full font-bold">
-            {{ $unreadNotifications > 9 ? '9+' : $unreadNotifications }}
-          </span>
-          @endif
-        </a>
         <!-- Profile Dropdown (Authenticated) -->
         <div class="relative" x-data="{ open: false }">
-          <button @click="open = !open" class="flex items-center space-x-2 bg-[#D26986] hover:bg-[#BD5773] text-white px-4 py-2.5 rounded-full font-semibold text-sm shadow-md transition">
+          <button @click="open = !open" class="flex items-center space-x-2 bg-[#D26986] hover:bg-[#BD5773] text-white px-3 sm:px-4 py-2.5 rounded-full font-semibold text-sm shadow-md transition">
             <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center text-xs font-bold">
               {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
             </div>
             <span class="hidden sm:inline">{{ Str::limit(Auth::user()->name, 15) }}</span>
-            <i class="fa-solid fa-chevron-down text-xs"></i>
+            <i class="fa-solid fa-chevron-down text-xs hidden sm:inline"></i>
           </button>
           
           <!-- Dropdown Menu -->
@@ -122,10 +112,6 @@
             <a href="{{ route('profile.edit') }}" class="flex items-center space-x-2 px-4 py-2.5 text-sm text-gray-700 hover:bg-rose-50 transition">
               <i class="fa-solid fa-pen-to-square w-5"></i>
               <span>Edit Profile</span>
-            </a>
-            <a href="{{ route('notification.index') }}" class="flex items-center space-x-2 px-4 py-2.5 text-sm text-gray-700 hover:bg-rose-50 transition">
-              <i class="fa-solid fa-bell w-5"></i>
-              <span>Preferensi Notifikasi</span>
             </a>
             @if(Auth::user()->isAdmin())
             <a href="{{ route('admin.dashboard') }}" class="flex items-center space-x-2 px-4 py-2.5 text-sm text-gray-700 hover:bg-rose-50 transition">
@@ -160,21 +146,14 @@
 
     <!-- Mobile Menu Dropdown -->
     <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-rose-100 px-6 py-4 space-y-3 shadow-lg">
-      <a href="/" class="block text-gray-700 font-medium hover:text-[#D26986]">Beranda</a>
+      <a href="{{ route('dashboard') }}" class="block text-gray-700 font-medium hover:text-[#D26986]">Beranda</a>
       <a href="{{ route('catalog.index') }}" class="block text-gray-700 font-medium hover:text-[#D26986]">Katalog</a>
       <a href="{{ route('packages.index') }}" class="block text-gray-700 font-medium hover:text-[#D26986]">Paket Box</a>
       <a href="{{ route('about') }}" class="block text-gray-700 font-medium hover:text-[#D26986]">Tentang Kami</a>
       <a href="{{ route('outlets.index') }}" class="block text-gray-700 font-medium hover:text-[#D26986]">Outlet</a>
       <a href="{{ route('blog') }}" class="block text-gray-700 font-medium hover:text-[#D26986]">Blog</a>
       <a href="{{ route('faq') }}" class="block text-gray-700 font-medium hover:text-[#D26986]">FAQ</a>
-      @auth
-      <a href="{{ route('profile.show') }}" class="block text-gray-700 font-medium hover:text-[#D26986]">Profil Saya</a>
-      <a href="{{ route('notification.index') }}" class="block text-gray-700 font-medium hover:text-[#D26986]">Preferensi Notifikasi</a>
-      <a href="{{ route('wishlist.index') }}" class="block text-gray-700 font-medium hover:text-[#D26986]"><i class="fa-regular fa-heart mr-2"></i>Wishlist</a>
-      @endauth
-      @guest
-      <a href="{{ route('login') }}" class="block w-full bg-[#D26986] text-white py-2 rounded-full font-semibold mt-2 text-center">Login / Register</a>
-      @endguest
+      <button class="w-full bg-[#D26986] text-white py-2 rounded-full font-semibold mt-2"><a href="{{ route('login') }}">Login</a></button>
     </div>
   </header>
 
